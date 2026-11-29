@@ -115,9 +115,10 @@
   .warn { color:var(--clay); font-size:12.5px; margin:8px 0 0; }
 
   /* कुल हिसाब टैब */
-  .range-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
+  .range-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-bottom:8px; }
+  .range-row > div { min-width:0; }
   .range-row label { font-weight:700; font-size:13px; display:block; margin-bottom:4px; }
-  .range-row input[type="date"] { font-size:16px; font-weight:700; padding:8px 10px;
+  .range-row input[type="date"] { min-width:0; max-width:100%; font-size:16px; font-weight:700; padding:8px 10px;
     border:1.5px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); width:100%; }
   .chip-row { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 4px; }
   .chip-row button.chip { min-height:36px; }
@@ -256,6 +257,25 @@
   .sb-btn { min-height:50px; padding:0 20px; font-size:15px; font-weight:800; border:none; border-radius:12px; background:var(--clay); color:#fff; cursor:pointer; flex:none; }
   .sb-btn.clean { background:var(--green); }
   .sb-btn:disabled { opacity:.6; }
+
+  /* रोज़ का बचा पैसा: फ़ोन पर हर दिन का छोटा कार्ड (साइड में सरकाने वाली तालिका नहीं) */
+  .dr { padding:11px 2px; border-bottom:1px solid var(--line); }
+  .dr:last-child { border-bottom:none; }
+  .dr-top { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .dr-date { font-weight:800; font-size:15.5px; }
+  .dr-date small { font-weight:600; color:var(--ink-soft); font-size:12.5px; margin-left:6px; }
+  .dr-bacha { font-weight:800; font-size:17px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .dr-bacha small { font-size:11px; font-weight:600; color:var(--ink-soft); margin-right:5px; }
+  .dr-bacha.pos { color:var(--green); }
+  .dr-bacha.neg { color:var(--clay); }
+  .dr-fest { font-size:11.5px; font-weight:600; color:var(--clay); margin-top:1px; }
+  .dr-vals { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:8px; }
+  .dr-vals > div { background:var(--green-soft); border-radius:8px; padding:6px 4px; text-align:center; }
+  .dr-vals label { display:block; font-size:10.5px; font-weight:700; color:var(--ink-soft); }
+  .dr-vals b { display:block; font-size:14px; font-variant-numeric:tabular-nums; }
+  .dr-vals small { display:block; font-size:10px; font-weight:600; color:var(--clay); line-height:1.25; }
+  .dr.total { border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:12px; }
+  .dr.total .dr-date { font-size:16.5px; }
 
   .modal { position:fixed; top:0; right:0; bottom:0; left:0; z-index:100; background:rgba(0,0,0,.45);
     display:flex; align-items:flex-end; justify-content:center; }
@@ -1692,13 +1712,25 @@
     const t = r.totals;
     const negTotal = t.leftover < 0;
 
-    const dayRows = (r.days || []).map(d => `<tr>
-        <td class="name-cell">${esc(fmtDate(d.date))}${festOf(d.date) ? '<div class="day-fest">🎉 ' + esc(festOf(d.date)) + '</div>' : ''}</td>
-        <td class="num">${money(d.cash)}</td>
-        <td class="num">${money(d.online || 0)}</td>
-        <td class="num">${money(d.expense)}${d.onlineExp ? '<div class="onl-tag">ऑनलाइन ' + money(d.onlineExp) + '</div>' : ''}</td>
-        <td class="num ${d.leftover < 0 ? 'neg-text' : 'pos-text'}">${d.leftover < 0 ? '−' : ''}${money(Math.abs(d.leftover))}</td>
-      </tr>`).join("");
+    const WD_HI = ["रवि", "सोम", "मंगल", "बुध", "गुरु", "शुक्र", "शनि"];
+    const valsHtml = (cash, online, exp, onlExp) =>
+      '<div class="dr-vals">' +
+        '<div><label>कैश</label><b>' + money(cash) + '</b></div>' +
+        '<div><label>ऑनलाइन</label><b>' + money(online || 0) + '</b></div>' +
+        '<div><label>खर्च</label><b>' + money(exp) + '</b>' + (onlExp ? '<small>ऑनलाइन ' + money(onlExp) + '</small>' : '') + '</div>' +
+      '</div>';
+    const dayRows = (r.days || []).map(d => {
+      const p = String(d.date).split("-");
+      const dt = new Date(d.date + "T12:00:00");
+      const neg = d.leftover < 0;
+      return '<div class="dr"><div class="dr-top"><span class="dr-date">' + esc(p[2] + "-" + p[1]) + '<small>' + (isNaN(dt) ? "" : WD_HI[dt.getDay()]) + '</small></span>' +
+        '<span class="dr-bacha ' + (neg ? 'neg' : 'pos') + '"><small>बचा</small>' + (neg ? '−' : '') + money(Math.abs(d.leftover)) + '</span></div>' +
+        (festOf(d.date) ? '<div class="dr-fest">🎉 ' + esc(festOf(d.date)) + '</div>' : '') +
+        valsHtml(d.cash, d.online, d.expense, d.onlineExp) + '</div>';
+    }).join("");
+    const totalRow = '<div class="dr total"><div class="dr-top"><span class="dr-date">कुल</span>' +
+      '<span class="dr-bacha ' + (negTotal ? 'neg' : 'pos') + '"><small>बचा</small>' + (negTotal ? '−' : '') + money(Math.abs(t.leftover)) + '</span></div>' +
+      valsHtml(t.cash, t.online, t.expense, t.onlineExp) + '</div>';
 
     const itemCards = SECTIONS.map(s => {
       const arr = (r.items && r.items[s.key]) || [];
@@ -1754,11 +1786,7 @@
           <div class="stock-stat earn ${negTotal ? 'neg' : ''}"><div class="label">💰 कुल बचा पैसा (कैश − कैश वाला खर्च, रोज़ का जोड़कर)</div><div class="value">${negTotal ? '−' : ''}${money(Math.abs(t.leftover))}</div></div>
         </div>
         <div class="sub-title">📅 रोज़ का बचा पैसा</div>
-        <div class="table-scroll"><table class="rtable">
-          <thead><tr><th>तारीख</th><th class="num">कैश</th><th class="num">ऑनलाइन</th><th class="num">खर्च</th><th class="num">बचा</th></tr></thead>
-          <tbody>${dayRows || '<tr><td colspan="5" class="muted">इस रेंज में कोई कैश/खर्च नहीं मिला।</td></tr>'}</tbody>
-          <tfoot><tr class="total-row"><td>कुल</td><td class="num">${money(t.cash)}</td><td class="num">${money(t.online || 0)}</td><td class="num">${money(t.expense)}</td><td class="num">${negTotal ? '−' : ''}${money(Math.abs(t.leftover))}</td></tr></tfoot>
-        </table></div>
+        <div>${dayRows || '<p class="muted" style="margin:8px 0;">इस रेंज में कोई कैश/खर्च नहीं मिला।</p>'}${dayRows ? totalRow : ''}</div>
       </div>
       ${itemCards}
       <div class="card">
