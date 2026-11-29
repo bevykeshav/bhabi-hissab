@@ -4,176 +4,239 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Crave Kitchen — रिकॉर्ड</title>
-<meta name="theme-color" content="#1F6B4F">
+<meta name="theme-color" content="#FFD84A">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Crave रिकॉर्ड">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
+  /* हल्दी-पीला पन्ना, मोटी काली लकीरें, ठोस परछाईं — मोमो की दुकान के साइनबोर्ड जैसा */
   :root {
-    --bg:#F2F5F3; --card:#FFFFFF; --ink:#14201C; --soft:#5A6B64; --line:#D9E1DD;
-    --cash:#1F6B4F; --online:#2A5CA3; --exp:#B03F2E; --tint:#E8EFEB; --warn:#B03F2E;
+    --bg:#FFD84A; --card:#FFFFFF; --ink:#1B1209; --soft:#5C4F3A; --bd:#1B1209; --sh:#1B1209; --tint:#FFF3C4;
+    --cash:#12794F; --online:#2358D8; --exp:#C62A1D;
+    --cash-f:#27B27A; --online-f:#4A86FF; --exp-f:#F0513F;
+    --chip-bg:#1B1209; --chip-fg:#FFD84A;
+    --fd:"Baloo 2","Noto Sans Devanagari",system-ui,sans-serif;
+    --fb:"Hind","Noto Sans Devanagari",system-ui,sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg:#0F1613; --card:#17211D; --ink:#E8F0EC; --soft:#97A8A0; --line:#2A3832;
-      --cash:#6FCB9F; --online:#7FB0F0; --exp:#F09A88; --tint:#1F2D27; --warn:#F09A88;
+      --bg:#17130A; --card:#241E10; --ink:#FFF2C9; --soft:#CDBB8A; --bd:#FFF2C9; --sh:#6B5A1E; --tint:#33291A;
+      --cash:#5DE3A5; --online:#8DB4FF; --exp:#FF8C7A;
+      --chip-bg:#FFD84A; --chip-fg:#1B1209;
     }
   }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { -webkit-text-size-adjust:100%; }
   body {
     margin:0; background:var(--bg); color:var(--ink);
-    font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
-    font-size:15px; line-height:1.45;
-    padding-bottom:calc(84px + env(safe-area-inset-bottom));
+    font-family:var(--fb); font-size:15.5px; line-height:1.45;
+    padding-bottom:calc(92px + env(safe-area-inset-bottom));
   }
-  button { font-family:inherit; touch-action:manipulation; cursor:pointer; }
-  button:focus-visible, input:focus-visible { outline:2px solid var(--online); outline-offset:2px; }
+  button { font-family:inherit; touch-action:manipulation; cursor:pointer; color:inherit; }
+  button:focus-visible, input:focus-visible { outline:3px solid var(--online); outline-offset:2px; }
 
-  /* ऊपर की पट्टी (हेडर + तारीख़ चुनने वाली पट्टी) — स्क्रॉल पर टिकी रहती है */
-  .sticky { position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line);
+  /* ---------- ऊपर की टिकी पट्टी ---------- */
+  .sticky { position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:3px solid var(--bd);
     padding:max(8px, env(safe-area-inset-top)) 12px 0; }
-  .t1 { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; }
-  h1 { margin:0; font-size:19px; font-weight:800; letter-spacing:-.2px; }
-  .lock { display:block; font-size:11.5px; color:var(--soft); margin-top:-2px; }
-  .icon { width:44px; height:44px; border-radius:22px; border:1px solid var(--line); background:var(--card);
-    color:var(--ink); font-size:20px; line-height:1; }
+  .t1 { display:flex; align-items:center; gap:10px; min-height:56px; }
+  .momo { width:52px; height:43px; flex:none; }
+  .momo .ol { stroke:var(--bd); }
+  .ttl-wrap { flex:1; min-width:0; }
+  h1 { margin:0; font-family:var(--fd); font-weight:800; font-size:23px; line-height:1.05; letter-spacing:-.3px; }
+  .lock { display:inline-block; margin-top:3px; padding:0 9px; font-size:11.5px; font-weight:600;
+    border:2px solid var(--bd); border-radius:10px; background:var(--card); }
+  .icon { width:46px; height:46px; flex:none; border-radius:50%; border:2.5px solid var(--bd); background:var(--card);
+    font-size:21px; line-height:1; box-shadow:3px 3px 0 var(--sh); }
+  .icon:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--sh); }
   .icon.spin { animation:sp .8s linear infinite; }
   @keyframes sp { to { transform:rotate(360deg); } }
 
-  .chips { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:8px 2px 12px; scrollbar-width:none; }
   .chips::-webkit-scrollbar { display:none; }
-  .chip { flex:none; min-height:40px; padding:0 15px; font-size:14px; font-weight:600; white-space:nowrap;
-    border:1px solid var(--line); border-radius:20px; background:var(--card); color:var(--soft); }
-  .chip.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
-  .custom { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:0 0 10px; }
+  .chip { flex:none; min-height:42px; padding:0 16px; font-size:14.5px; font-weight:600; white-space:nowrap;
+    border:2.5px solid var(--bd); border-radius:22px; background:var(--card); }
+  .chip.on { background:var(--chip-bg); color:var(--chip-fg); }
+  .custom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:0 0 12px; }
+  .custom > div { min-width:0; }
   .custom[hidden] { display:none; }
-  .custom label { display:block; font-size:12px; font-weight:700; color:var(--soft); margin-bottom:3px; }
-  .custom input { width:100%; min-height:46px; font-size:16px; font-weight:700; padding:8px 10px;
-    border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
-  .rlabel { font-size:12.5px; color:var(--soft); padding:0 0 8px; }
+  .custom label { display:block; font-size:12.5px; font-weight:600; margin-bottom:3px; }
+  .custom input { width:100%; min-width:0; max-width:100%; min-height:48px; font-family:var(--fb); font-size:16px; font-weight:600; padding:8px 10px;
+    border:2.5px solid var(--bd); border-radius:12px; background:var(--card); color:var(--ink); }
+  .rlabel { font-size:12.5px; font-weight:600; padding:0 0 10px; }
   .sticky.nofilter .chips, .sticky.nofilter .custom, .sticky.nofilter .rlabel { display:none; }
-  .sticky.nofilter { padding-bottom:8px; }
+  .sticky.nofilter { padding-bottom:10px; }
 
-  main { padding:12px 12px 0; max-width:640px; margin:0 auto; }
+  main { padding:16px 12px 0; max-width:640px; margin:0 auto; }
   .view { display:none; }
   .view.on { display:block; }
-  .status { min-height:0; margin:0 0 10px; font-size:13.5px; color:var(--soft); }
+  .status { margin:0 0 14px; font-size:13.5px; font-weight:600; }
   .status:empty { display:none; }
-  .status.err { color:var(--warn); font-weight:600; }
-  .empty { padding:26px 14px; text-align:center; color:var(--soft); font-size:14px;
-    background:var(--card); border:1px solid var(--line); border-radius:14px; }
+  .status.err { padding:10px 12px; border:2.5px solid var(--bd); border-radius:12px; background:var(--card); color:var(--exp); box-shadow:3px 3px 0 var(--sh); }
+  .empty { padding:26px 14px; text-align:center; font-size:14.5px; font-weight:500;
+    background:var(--card); border:2.5px dashed var(--bd); border-radius:16px; margin-bottom:14px; }
 
-  /* कार्ड */
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
-  .card.sum { border:2px solid var(--ink); }
-  .ch { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
-  .ch .dd b { font-size:16px; font-weight:800; }
-  .ch .dd .wd { margin-left:6px; font-size:13px; color:var(--soft); font-weight:600; }
-  .ch .fest { font-size:12px; font-weight:700; color:var(--exp); text-align:right; }
-  .ch .ttl { font-size:15px; font-weight:800; }
-  .ch .sub { font-size:12px; color:var(--soft); }
+  /* ---------- कार्ड ---------- */
+  .card { position:relative; background:var(--card); border:2.5px solid var(--bd); border-radius:16px;
+    box-shadow:4px 4px 0 var(--sh); padding:12px; margin-bottom:16px; }
 
-  .trio { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
-  .k { background:var(--tint); border-radius:10px; padding:8px 6px; text-align:center; min-width:0; }
-  .k label { display:block; font-size:11.5px; font-weight:700; color:var(--soft); }
-  .k b { display:block; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:1px; word-break:break-word; }
-  .k small { display:block; font-size:10.5px; font-weight:600; color:var(--soft); margin-top:2px; line-height:1.3; }
-  .k.cash b { color:var(--cash); }
-  .k.online b { color:var(--online); }
-  .k.exp b { color:var(--exp); }
-  .k small.s-cash { color:var(--cash); }
-  .k small.s-onl { color:var(--online); }
+  /* कुल हिसाब: दुकान की पर्ची (नीचे ज़िगज़ैग किनारा) */
+  .slip-wrap { margin:0 2px 22px;
+    filter:drop-shadow(2.5px 0 0 var(--bd)) drop-shadow(-2.5px 0 0 var(--bd)) drop-shadow(0 2.5px 0 var(--bd)) drop-shadow(0 -2.5px 0 var(--bd)) drop-shadow(5px 5px 0 var(--sh)); }
+  .slip { position:relative; background:var(--card); padding:14px 14px 16px; border-radius:8px 8px 0 0; }
+  .slip::after { content:""; position:absolute; left:0; right:0; bottom:-8px; height:9px;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M0 0 L7 9 L14 0 Z' fill='%23FFFFFF'/></svg>");
+    background-repeat:repeat-x; background-size:14px 9px; }
+  @media (prefers-color-scheme: dark) {
+    .slip::after { background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'><path d='M0 0 L7 9 L14 0 Z' fill='%23241E10'/></svg>"); }
+  }
+  .slip-h { display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
+  .slip-h b { font-family:var(--fd); font-weight:800; font-size:22px; }
+  .slip-h span { font-size:12.5px; font-weight:600; color:var(--soft); }
+  .slip-r { font-size:12.5px; color:var(--soft); margin:0 0 8px; }
+  .ld { display:flex; align-items:baseline; gap:6px; padding:3px 0; font-size:15px; }
+  .ld i { flex:1; min-width:10px; border-bottom:2px dotted var(--soft); transform:translateY(-4px); }
+  .ld b { font-family:var(--fd); font-weight:700; font-size:16.5px; font-variant-numeric:tabular-nums; }
+  .ld.c b { color:var(--cash); } .ld.o b { color:var(--online); } .ld.e b { color:var(--exp); }
+  .ld.tot { margin-top:5px; padding-top:7px; border-top:2.5px solid var(--bd); font-weight:600; }
+  .ld.sm { font-size:13px; color:var(--soft); padding-left:14px; }
+  .ld.sm b { font-size:14.5px; }
+  .stamp { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding:8px 12px;
+    background:var(--cash-f); color:#1B1209; border:2.5px solid var(--bd); border-radius:12px; transform:rotate(-1.2deg); }
+  .stamp.neg { background:var(--exp-f); }
+  .stamp span { font-weight:600; font-size:13.5px; line-height:1.25; }
+  .stamp b { font-family:var(--fd); font-weight:800; font-size:27px; line-height:1; white-space:nowrap; }
 
-  .bal { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:13px; font-weight:600; color:var(--soft); }
-  .bal .ln { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:1px 0; }
-  .bal .ln b { font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
-  .bal .ln.res b { font-size:17px; }
-  .bal.pos .ln.res b { color:var(--cash); }
-  .bal.neg .ln.res b { color:var(--exp); }
+  /* क्रम बदलने की जोड़ी */
+  .seg2 { display:flex; margin:0 0 16px; border:2.5px solid var(--bd); border-radius:14px; overflow:hidden; background:var(--card); box-shadow:3px 3px 0 var(--sh); }
+  .seg2 button { flex:1; min-height:44px; border:none; background:transparent; font-size:14px; font-weight:600; }
+  .seg2 button + button { border-left:2.5px solid var(--bd); }
+  .seg2 button.on { background:var(--chip-bg); color:var(--chip-fg); }
 
-  .more { width:100%; min-height:44px; margin-top:8px; border:1px solid var(--line); border-radius:10px;
-    background:var(--bg); color:var(--online); font-size:13.5px; font-weight:700; }
-  .det { display:none; margin-top:8px; padding:4px 10px; background:var(--tint); border-radius:10px; }
+  /* ---------- एक दिन का कार्ड ---------- */
+  .fest { display:inline-block; margin:0 0 8px; padding:1px 10px; font-size:12.5px; font-weight:600;
+    background:var(--bg); color:#1B1209; border:2px solid var(--bd); border-radius:10px; }
+  .top { display:flex; gap:12px; align-items:flex-start; }
+  .leaf { width:60px; flex:none; border:2.5px solid var(--bd); border-radius:10px; overflow:hidden; text-align:center;
+    background:var(--card); box-shadow:3px 3px 0 var(--sh); }
+  .leaf .mo { background:var(--exp-f); color:#1B1209; font-family:var(--fd); font-weight:800; font-size:12.5px; line-height:1.5; border-bottom:2.5px solid var(--bd); }
+  .leaf .dn { font-family:var(--fd); font-weight:800; font-size:29px; line-height:1.1; padding-top:2px; }
+  .leaf .wk { font-size:12px; font-weight:600; color:var(--soft); padding-bottom:3px; }
+  .leaf.sun .wk { color:var(--exp); }
+  .bars { flex:1; min-width:0; }
+  .brow { display:grid; grid-template-columns:34px 1fr auto; gap:8px; align-items:center; }
+  .bl { font-family:var(--fd); font-weight:700; font-size:14px; }
+  .track { display:flex; height:17px; border:2.5px solid var(--bd); border-radius:9px; overflow:hidden; background:var(--tint); }
+  .seg { display:block; height:100%; width:0; transition:width .8s cubic-bezier(.2,.8,.2,1); }
+  .seg.c { background:var(--cash-f); }
+  .seg.o { background:var(--online-f); }
+  .seg.e { background:var(--exp-f); }
+  .seg.eo { background:repeating-linear-gradient(135deg, var(--exp-f) 0 4px, var(--card) 4px 7px); }
+  .seg + .seg { border-left:2px solid var(--bd); }
+  .bv { font-family:var(--fd); font-weight:800; font-size:16px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .sub { margin:3px 0 9px 42px; font-size:12px; color:var(--soft); line-height:1.35; }
+  .sub:last-child { margin-bottom:0; }
+  .sub .dc { color:var(--cash); font-weight:600; } .sub .do { color:var(--online); font-weight:600; }
+
+  .bacha { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:12px -12px -12px;
+    padding:9px 14px; background:var(--cash-f); color:#1B1209; border-top:2.5px solid var(--bd); border-radius:0 0 13px 13px; }
+  .bacha.neg { background:var(--exp-f); }
+  .bacha span { font-weight:600; font-size:13.5px; }
+  .bacha b { font-family:var(--fd); font-weight:800; font-size:22px; line-height:1; white-space:nowrap; }
+
+  .more { width:100%; min-height:46px; margin-top:12px; border:2.5px solid var(--bd); border-radius:12px; background:var(--tint);
+    font-size:14px; font-weight:600; }
+  .more:active { background:var(--bg); }
+  .det { display:none; margin-top:10px; padding:2px 12px; background:var(--tint); border:2px dashed var(--bd); border-radius:12px; }
   .day.open .det { display:block; }
-  .det-line { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .det-line { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:2px dotted var(--soft); font-size:14px; }
   .det-line:last-child { border-bottom:none; }
-  .det-line b { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .tag { display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:9px; margin-left:5px; background:var(--card); }
-  .tag.cash { color:var(--cash); border:1px solid var(--cash); }
-  .tag.onl { color:var(--online); border:1px solid var(--online); }
-  .sec-name { color:var(--soft); font-size:11.5px; }
+  .det-line b { font-family:var(--fd); font-weight:700; font-size:15.5px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .sec-name { font-size:12px; color:var(--soft); margin-top:1px; }
+  .dot { display:inline-block; width:10px; height:10px; border:1.5px solid var(--bd); border-radius:3px; margin-right:5px; vertical-align:baseline; }
+  .tag { display:inline-block; margin-left:6px; padding:0 8px; font-size:11px; font-weight:600; color:#1B1209;
+    border:1.5px solid var(--bd); border-radius:9px; vertical-align:middle; }
+  .tag.cash { background:var(--cash-f); } .tag.onl { background:var(--online-f); }
 
-  .sortrow { display:flex; gap:8px; margin:0 0 10px; }
-  .sortrow .chip { flex:1; min-height:42px; padding:0 8px; }
-
-  /* सामान इस्तेमाल */
-  .itm { padding:12px 0; border-top:1px solid var(--line); }
+  /* ---------- कुल सामान ---------- */
+  .it-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:-12px -12px 8px; padding:9px 14px;
+    border-bottom:2.5px solid var(--bd); border-radius:13px 13px 0 0; color:#1B1209; font-family:var(--fd); font-weight:800; font-size:16.5px; }
+  .it-head b { font-weight:800; font-size:17px; white-space:nowrap; }
+  .itm { padding:12px 0; border-top:2px dotted var(--soft); }
   .it-head + .itm { border-top:none; padding-top:6px; }
   .itm-top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-  .itm-top .nm { font-weight:800; font-size:16px; min-width:0; word-break:break-word; }
-  .itm-top .am { font-weight:800; font-size:16px; color:var(--exp); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .itm-qty { margin-top:1px; font-size:13.5px; color:var(--soft); font-weight:600; }
-  .itm-split { margin-top:8px; display:grid; gap:5px; }
-  .sp { display:grid; grid-template-columns:78px 1fr auto; gap:8px; align-items:center;
-    background:var(--tint); border-radius:9px; padding:7px 10px; font-size:13.5px; }
-  .sp .tg { font-size:11.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:10px; background:var(--card); }
-  .sp.c .tg { color:var(--cash); border:1px solid var(--cash); }
-  .sp.o .tg { color:var(--online); border:1px solid var(--online); }
-  .sp .q { font-weight:600; font-variant-numeric:tabular-nums; min-width:0; }
-  .sp .a { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .wbtn { width:100%; min-height:42px; margin-top:8px; border:1px solid var(--line); border-radius:10px;
-    background:var(--bg); color:var(--online); font-size:13.5px; font-weight:700; }
-  .wl { display:none; margin-top:8px; padding:2px 10px; background:var(--tint); border-radius:10px; }
+  .itm-top .nm { font-family:var(--fd); font-weight:700; font-size:17px; min-width:0; word-break:break-word; }
+  .itm-top .am { font-family:var(--fd); font-weight:800; font-size:18px; color:var(--exp); white-space:nowrap; }
+  .itm-qty { font-size:13.5px; color:var(--soft); font-weight:500; }
+  .itm-split { margin-top:8px; display:grid; gap:6px; }
+  .sp { display:grid; grid-template-columns:76px 1fr auto; gap:8px; align-items:center; background:var(--tint);
+    border:2px solid var(--bd); border-radius:10px; padding:6px 10px; font-size:14px; }
+  .sp .tg { font-size:11.5px; font-weight:600; text-align:center; padding:1px 0; color:#1B1209; border:1.5px solid var(--bd); border-radius:9px; }
+  .sp.c .tg { background:var(--cash-f); } .sp.o .tg { background:var(--online-f); }
+  .sp .q { font-weight:500; min-width:0; }
+  .sp .a { font-family:var(--fd); font-weight:700; font-size:15px; white-space:nowrap; }
+  .wbtn { width:100%; min-height:44px; margin-top:10px; border:2.5px solid var(--bd); border-radius:12px; background:var(--card); font-size:13.5px; font-weight:600; }
+  .wbtn:active { background:var(--bg); }
+  .wl { display:none; margin-top:8px; padding:2px 12px; background:var(--tint); border:2px dashed var(--bd); border-radius:12px; }
   .itm.open .wl { display:block; }
-  .wl-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .wl-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-bottom:2px dotted var(--soft); font-size:14px; }
   .wl-row:last-child { border-bottom:none; }
-  .wl-row .wd2 { font-weight:700; }
-  .wl-row .wd2 small { display:block; font-weight:500; font-size:11.5px; color:var(--soft); }
-  .wl-row b { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .it-head { display:flex; justify-content:space-between; gap:8px; font-weight:800; font-size:15px; margin-bottom:4px; }
-  .it-head b { color:var(--exp); font-variant-numeric:tabular-nums; }
+  .wl-row .wd2 { font-weight:600; }
+  .wl-row .wd2 small { display:block; font-weight:400; font-size:12px; color:var(--soft); }
+  .wl-row b { font-family:var(--fd); font-weight:700; font-size:15.5px; white-space:nowrap; }
 
-  /* जेब से पैसा */
-  .pm-nav { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
-  .pm-nav .mname { flex:1; text-align:center; font-weight:800; font-size:17px; }
-  .navbtn { width:52px; height:48px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:18px; }
-  .pm-sum { background:var(--tint); border-radius:12px; padding:12px; text-align:center; margin-bottom:10px; }
-  .pm-sum .big { font-size:27px; font-weight:800; color:var(--cash); font-variant-numeric:tabular-nums; }
-  .pm-sum .small { font-size:12.5px; color:var(--soft); }
-  .p-name { font-weight:800; font-size:16px; margin-bottom:4px; }
-  .p-line { display:flex; justify-content:space-between; gap:8px; padding:7px 0; font-size:14px; border-bottom:1px dashed var(--line); }
+  /* ---------- जेब से पैसा ---------- */
+  .pm-nav { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .pm-nav .mname { flex:1; text-align:center; font-family:var(--fd); font-weight:800; font-size:21px; }
+  .navbtn { width:54px; height:50px; border-radius:14px; border:2.5px solid var(--bd); background:var(--card); font-size:18px; box-shadow:3px 3px 0 var(--sh); }
+  .navbtn:active { transform:translate(2px,2px); box-shadow:1px 1px 0 var(--sh); }
+  .pm-sum { margin-bottom:16px; padding:12px 14px; text-align:center; background:var(--cash-f); color:#1B1209;
+    border:2.5px solid var(--bd); border-radius:16px; box-shadow:4px 4px 0 var(--sh); }
+  .pm-sum .small { font-size:13px; font-weight:600; }
+  .pm-sum .big { font-family:var(--fd); font-weight:800; font-size:34px; line-height:1.15; }
+  .p-name { margin:-12px -12px 6px; padding:8px 14px; border-bottom:2.5px solid var(--bd); border-radius:13px 13px 0 0;
+    color:#1B1209; font-family:var(--fd); font-weight:800; font-size:18px; }
+  .p-line { display:flex; justify-content:space-between; gap:10px; padding:8px 0; font-size:14.5px; border-bottom:2px dotted var(--soft); }
   .p-line:last-child { border-bottom:none; }
-  .p-line b { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .p-line.total { border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:10px; font-weight:800; }
-  .p-line.total b { color:var(--cash); font-size:16px; }
+  .p-line b { font-family:var(--fd); font-weight:700; font-size:16px; white-space:nowrap; }
+  .p-line.total { border-bottom:none; border-top:2.5px solid var(--bd); margin-top:4px; padding-top:10px; font-weight:600; }
+  .p-line.total b { color:var(--cash); font-size:19px; font-weight:800; }
   .p-line.total.neg b { color:var(--exp); }
-  .pm-entry { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .pm-entry { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:2px dotted var(--soft); font-size:14.5px; }
   .pm-entry:last-child { border-bottom:none; }
   .pm-entry small { display:block; color:var(--soft); font-size:12px; }
-  .pm-entry .amt { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .pm-entry .amt.put { color:var(--cash); }
-  .pm-entry .amt.out { color:var(--exp); }
-  .pm-sub { margin:14px 2px 4px; font-weight:800; font-size:14.5px; }
+  .pm-entry .amt { font-family:var(--fd); font-weight:800; font-size:17px; white-space:nowrap; }
+  .pm-entry .amt.put { color:var(--cash); } .pm-entry .amt.out { color:var(--exp); }
+  .pm-sub { margin:20px 2px 10px; font-family:var(--fd); font-weight:800; font-size:17px; }
 
-  .foot { margin:14px 2px 0; font-size:12px; color:var(--soft); line-height:1.5; }
+  .foot { margin:6px 2px 0; padding:10px 12px; font-size:12.5px; line-height:1.55; border:2px dashed var(--bd); border-radius:12px; }
 
-  /* नीचे की टैब पट्टी */
-  .bottom { position:fixed; left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(3, 1fr);
-    background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
-  .bottom button { border:none; background:transparent; color:var(--soft); min-height:58px; padding:6px 4px;
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
-    font-size:12px; font-weight:700; border-top:3px solid transparent; }
-  .bottom button .ic { font-size:21px; line-height:1; }
-  .bottom button.on { color:var(--cash); border-top-color:var(--cash); }
+  /* ---------- नीचे की टैब पट्टी ---------- */
+  .bottom { position:fixed; left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px;
+    background:var(--card); border-top:3px solid var(--bd); padding:7px 8px calc(7px + env(safe-area-inset-bottom)); }
+  .bottom button { min-height:56px; border:2.5px solid transparent; border-radius:14px; background:transparent;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; font-family:var(--fd); font-weight:700; font-size:13px; }
+  .bottom button .ic { font-size:22px; line-height:1; }
+  .bottom button.on { background:#FFD84A; color:#1B1209; border-color:var(--bd); box-shadow:3px 3px 0 var(--sh); }
+
+  @media (prefers-reduced-motion: reduce) { .seg { transition:none; } .icon.spin { animation:none; } }
 </style>
 </head>
 <body>
 
 <div class="sticky" id="sticky">
   <div class="t1">
-    <div>
-      <h1>Crave Kitchen — रिकॉर्ड</h1>
+    <svg class="momo" viewBox="0 0 56 46" aria-hidden="true">
+      <path class="ol" d="M22 9 C19 6 25 4 22 1 M34 9 C31 6 37 4 34 1" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <path class="ol" d="M4 40 C4 25 14 18 28 18 C42 18 52 25 52 40 Z" fill="#FFFFFF" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M28 20 L14 34 M28 20 L21 38 M28 20 L35 38 M28 20 L42 34 M28 20 L28 39" stroke="#1B1209" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      <circle class="ol" cx="28" cy="15" r="5" fill="#FFFFFF" stroke-width="3"/>
+      <path class="ol" d="M2 42.5 H54" stroke-width="3.2" stroke-linecap="round"/>
+    </svg>
+    <div class="ttl-wrap">
+      <h1>Crave Kitchen</h1>
       <span class="lock">🔒 सिर्फ़ देखने के लिए</span>
     </div>
     <button class="icon" id="refresh" aria-label="ताज़ा करो">↻</button>
@@ -197,12 +260,12 @@
 
   <section class="view on" id="vDays">
     <div id="sumBox"></div>
-    <div class="sortrow">
-      <button class="chip on" id="sortNew">नई तारीख़ पहले</button>
-      <button class="chip" id="sortOld">पुरानी तारीख़ पहले</button>
+    <div class="seg2">
+      <button class="on" id="sortNew">नई तारीख़ पहले</button>
+      <button id="sortOld">पुरानी तारीख़ पहले</button>
     </div>
     <div id="dayList"></div>
-    <p class="foot">कैश = उस दिन हाथ में आया पैसा · ऑनलाइन = UPI/ऑनलाइन आया पैसा · खर्च = सामान पर कुल खर्च (कैश + ऑनलाइन)। कुल आया = कैश + ऑनलाइन। सामान लाने के बाद बचा = कुल आया − सामान का कुल खर्च। किसी तारीख़ का "सामान देखें" दबाओ तो हर सामान और उसका कैश/ऑनलाइन दिखेगा।</p>
+    <p class="foot">हरा = कैश, नीला = ऑनलाइन, लाल = सामान का खर्च (धारीदार हिस्सा ऑनलाइन मँगाया सामान)। बचा = कुल आया (कैश + ऑनलाइन) − सामान का कुल खर्च। किसी तारीख़ पर "सामान देखें" दबाओ तो हर सामान और उसका कैश/ऑनलाइन दिखेगा।</p>
   </section>
 
   <section class="view" id="vItems">
@@ -225,7 +288,13 @@
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxfbXIxB67r8No6xIIVlJ8jU6wTFl0wXYgE8k7ocv39iair5yNpIsN1URATatIuGrE1Q/exec";
 
   const WD = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
+  const MO_SHORT = ["जन","फ़र","मार्च","अप्रै","मई","जून","जुला","अग","सित","अक्टू","नव","दिस"];
   const MONTHS_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  // हर कैटेगरी का अपना रंग — सामान वाली टैब और तारीख़ की सूची में एक जैसा दिखता है
+  const CAT_COLOR = { daily:"#27B27A", packing:"#4A86FF", momos:"#F0513F", staff:"#A07BFF", fuel:"#FF9F1C", evening:"#FF7FB0", shopmaint:"#2EC4C4", other:"#BDBDBD" };
+  const PERSON_COLORS = ["#A07BFF", "#FF7FB0", "#2EC4C4", "#FF9F1C", "#4A86FF"];
+  const catColor = k => CAT_COLOR[k] || "#D9D9D9";
+
   let data = null;
   let newestFirst = true;
   let pmData = null;
@@ -294,6 +363,11 @@
       if (!r || r.error || !r.totals) throw new Error(r && r.error ? r.error : "बैकएंड से जवाब ठीक नहीं आया");
       data = r;
       st.textContent = "";
+      // नई कैटेगरी तभी दिखेंगी जब Code.gs का नया version deploy हो चुका हो
+      if (!r.sections) {
+        st.className = "status err";
+        st.textContent = "⚠ Code.gs का पुराना version चल रहा है, इसलिए पुरानी कैटेगरी दिख रही हैं। नया Code.gs डालकर New version deploy करो।";
+      }
     } catch (e) {
       data = null;
       st.className = "status err"; st.textContent = "⚠ " + e.message;
@@ -301,24 +375,27 @@
     render();
   }
 
+  // बार की चौड़ाई एक बार 0 से बढ़ती है (सिर्फ़ तब जब कुछ नया दिखे)
+  function animateBars(root) {
+    const go = () => root.querySelectorAll("[data-w]").forEach(e => { e.style.width = e.getAttribute("data-w"); });
+    if (window.requestAnimationFrame) requestAnimationFrame(() => requestAnimationFrame(go)); else go();
+  }
+
   // ---------- तारीख़वार ----------
-  function balHtml(income, expense, label) {
-    const inc = Number(income) || 0;
-    const left = inc - (Number(expense) || 0);
-    return '<div class="bal ' + (left < 0 ? 'neg' : 'pos') + '">' +
-      '<div class="ln"><span>कुल आया (कैश + ऑनलाइन)</span><b>' + money(inc) + '</b></div>' +
-      '<div class="ln res"><span>' + label + '</span><b>' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b></div></div>';
-  }
-  function splitHtml(exp, onl) {
-    const o = Number(onl) || 0;
-    return '<small class="s-cash">कैश से ' + money((Number(exp) || 0) - o) + '</small>' +
-           (o ? '<small class="s-onl">ऑनलाइन ' + money(o) + '</small>' : '');
-  }
-  function trio(cash, online, expense, onlExp) {
-    return '<div class="trio">' +
-      '<div class="k cash"><label>कैश</label><b>' + money(cash) + '</b></div>' +
-      '<div class="k online"><label>ऑनलाइन</label><b>' + money(online) + '</b></div>' +
-      '<div class="k exp"><label>खर्च</label><b>' + money(expense) + '</b>' + splitHtml(expense, onlExp) + '</div></div>';
+  function slipHtml(t, nDays) {
+    const cash = Number(t.cash) || 0, online = Number(t.online) || 0, exp = Number(t.expense) || 0, onl = Number(t.onlineExp) || 0;
+    const income = cash + online, left = income - exp;
+    return '<div class="slip-wrap"><div class="slip">' +
+      '<div class="slip-h"><b>कुल हिसाब</b><span>' + nDays + ' दिन</span></div>' +
+      '<div class="slip-r">' + esc($("rlabel").textContent) + '</div>' +
+      '<div class="ld c"><span>कैश आया</span><i></i><b>' + money(cash) + '</b></div>' +
+      '<div class="ld o"><span>ऑनलाइन आया</span><i></i><b>' + money(online) + '</b></div>' +
+      '<div class="ld tot"><span>कुल आया</span><i></i><b>' + money(income) + '</b></div>' +
+      '<div class="ld e"><span>सामान खर्च</span><i></i><b>' + money(exp) + '</b></div>' +
+      '<div class="ld sm"><span>कैश से लाया</span><i></i><b>' + money(exp - onl) + '</b></div>' +
+      '<div class="ld sm"><span>ऑनलाइन मँगाया</span><i></i><b>' + money(onl) + '</b></div>' +
+      '<div class="stamp ' + (left < 0 ? 'neg' : '') + '"><span>सामान लाने के<br>बाद बचा</span><b>' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b></div>' +
+      '</div></div>';
   }
 
   function renderDays() {
@@ -330,13 +407,11 @@
 
     if (!days.length) {
       sum.innerHTML = "";
-      list.innerHTML = '<div class="empty">इन तारीख़ों में कोई एंट्री नहीं मिली।</div>';
+      list.innerHTML = '<div class="empty">इन तारीख़ों में कोई एंट्री नहीं मिली।<br>ऊपर से दूसरी तारीख़ चुनकर देखो।</div>';
       return;
     }
 
-    sum.innerHTML = '<div class="card sum"><div class="ch"><span class="ttl">कुल</span><span class="sub">' + days.length + ' दिन</span></div>' +
-      trio(t.cash, t.online, t.expense, t.onlineExp) +
-      balHtml((Number(t.cash) || 0) + (Number(t.online) || 0), t.expense, 'कुल बचा (सामान लाने के बाद)') + '</div>';
+    sum.innerHTML = slipHtml(t, days.length);
 
     const secList = getSections();
     const SEC = {};
@@ -345,26 +420,42 @@
     secList.map(x => x[0]).forEach(sec => {
       ((data.items && data.items[sec]) || []).forEach(it => {
         (it.days || []).forEach(x => {
-          (byDate[x.date] = byDate[x.date] || []).push({ sec: SEC[sec], name: it.name, unit: it.unit || "", qty: x.qty, rate: x.rate, amount: x.amount, online: !!x.online });
+          (byDate[x.date] = byDate[x.date] || []).push({ key: sec, sec: SEC[sec], name: it.name, unit: it.unit || "", qty: x.qty, rate: x.rate, amount: x.amount, online: !!x.online });
         });
       });
     });
 
+    // सारे दिनों में सबसे बड़ी रकम — बार उसी के हिसाब से नापे जाते हैं, इसलिए दिनों की आपस में तुलना हो सकती है
+    const mx = Math.max.apply(null, [1].concat(days.map(d => Math.max((Number(d.cash) || 0) + (Number(d.online) || 0), Number(d.expense) || 0))));
+    const w = v => { const x = (Number(v) || 0) / mx * 100; return (x > 0 ? Math.max(x, 1.5) : 0).toFixed(1) + "%"; };
+
     list.innerHTML = days.map(d => {
-      const f = fmtDay(d.date);
+      const dt = new Date(d.date + "T12:00:00");
+      const p = d.date.split("-");
+      const cash = Number(d.cash) || 0, online = Number(d.online) || 0, exp = Number(d.expense) || 0, onl = Number(d.onlineExp) || 0;
+      const income = cash + online, left = income - exp, cashExp = Math.max(exp - onl, 0);
       const items = byDate[d.date] || [];
       const lines = items.map(x => '<div class="det-line"><span>' + esc(x.name) +
         '<span class="tag ' + (x.online ? 'onl' : 'cash') + '">' + (x.online ? 'ऑनलाइन' : 'कैश') + '</span>' +
-        '<div class="sec-name">' + esc(x.sec) + ' · ' + qtyStr(x.qty) + ' ' + esc(x.unit) + ' × ' + money(x.rate) + '</div></span>' +
+        '<div class="sec-name"><span class="dot" style="background:' + catColor(x.key) + '"></span>' + esc(x.sec) + ' · ' + qtyStr(x.qty) + ' ' + esc(x.unit) + ' × ' + money(x.rate) + '</div></span>' +
         '<b>' + money(x.amount) + '</b></div>').join("");
       return '<article class="card day">' +
-        '<div class="ch"><div class="dd"><b>' + esc(f.main) + '</b><span class="wd">' + esc(f.sub) + '</span></div>' +
-        (fest[d.date] ? '<div class="fest">🎉 ' + esc(fest[d.date]) + '</div>' : '') + '</div>' +
-        trio(d.cash, d.online, d.expense, d.onlineExp) +
-        balHtml((Number(d.cash) || 0) + (Number(d.online) || 0), d.expense, 'सामान लाने के बाद बचा') +
+        (fest[d.date] ? '<div class="fest">🎉 ' + esc(fest[d.date]) + '</div>' : '') +
+        '<div class="top">' +
+          '<div class="leaf ' + (!isNaN(dt) && dt.getDay() === 0 ? 'sun' : '') + '"><div class="mo">' + esc(MO_SHORT[Number(p[1]) - 1] || "") + '</div>' +
+            '<div class="dn">' + Number(p[2]) + '</div><div class="wk">' + esc(isNaN(dt) ? "" : WD[dt.getDay()]) + '</div></div>' +
+          '<div class="bars">' +
+            '<div class="brow"><span class="bl">आया</span><div class="track"><i class="seg c" style="width:0" data-w="' + w(cash) + '"></i><i class="seg o" style="width:0" data-w="' + w(online) + '"></i></div><b class="bv">' + money(income) + '</b></div>' +
+            '<div class="sub"><span class="dc">कैश ' + money(cash) + '</span> + <span class="do">ऑनलाइन ' + money(online) + '</span></div>' +
+            '<div class="brow"><span class="bl">गया</span><div class="track"><i class="seg e" style="width:0" data-w="' + w(cashExp) + '"></i><i class="seg eo" style="width:0" data-w="' + w(onl) + '"></i></div><b class="bv">' + money(exp) + '</b></div>' +
+            '<div class="sub">कैश से ' + money(cashExp) + (onl ? ' + ऑनलाइन ' + money(onl) : '') + '</div>' +
+          '</div>' +
+        '</div>' +
         (items.length ? '<button class="more" aria-expanded="false" data-n="' + items.length + '">सामान देखें (' + items.length + ') ▾</button><div class="det">' + lines + '</div>' : '') +
+        '<div class="bacha ' + (left < 0 ? 'neg' : '') + '"><span>सामान लाने के बाद बचा</span><b>' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b></div>' +
         '</article>';
     }).join("");
+    animateBars(list);
   }
 
   // ---------- कुल सामान ----------
@@ -408,7 +499,7 @@
         return '<div class="itm"><div class="itm-top"><span class="nm">' + esc(it.name) + '</span><span class="am">' + money(it.amount) + '</span></div>' +
           '<div class="itm-qty">कुल ' + qtyStr(it.qty) + ' ' + unit + '</div>' + split + whenHtml + '</div>';
       }).join("");
-      return '<div class="card"><div class="it-head"><span>' + sc[1] + '</span><b>' + money(secTotal) + '</b></div>' +
+      return '<div class="card"><div class="it-head" style="background:' + catColor(sc[0]) + '"><span>' + esc(sc[1]) + '</span><b>' + money(secTotal) + '</b></div>' +
         rows + '</div>';
     }).join("");
     box.innerHTML = any ? blocks : '<div class="empty">इन तारीख़ों में कोई सामान नहीं मिला।</div>';
@@ -431,7 +522,7 @@
       pmData = x.entries;
       renderPm();
     } catch (e) {
-      $("pm").innerHTML = '<div class="empty" style="color:var(--warn)">⚠ ' + esc(e.message) + '</div>';
+      $("pm").innerHTML = '<div class="empty" style="color:var(--exp)">⚠ ' + esc(e.message) + '</div>';
     }
   }
 
@@ -443,7 +534,7 @@
     pmData.forEach(e => { if (e.person && people.indexOf(e.person) === -1) people.push(e.person); });
     let totalClosing = 0;
 
-    const cards = people.map(n => {
+    const cards = people.map((n, i) => {
       let open = 0, put = 0, out = 0;
       pmData.forEach(e => {
         if (e.person !== n) return;
@@ -453,7 +544,7 @@
       });
       const closing = open + put - out;
       totalClosing += closing;
-      return '<div class="card"><div class="p-name">' + esc(n) + '</div>' +
+      return '<div class="card"><div class="p-name" style="background:' + PERSON_COLORS[i % PERSON_COLORS.length] + '">' + esc(n) + '</div>' +
         '<div class="p-line"><span>पिछले महीनों से बाकी (आगे आया)</span><b>' + sgn(open) + '</b></div>' +
         '<div class="p-line"><span>इस महीने लगाया</span><b>+ ' + money(put) + '</b></div>' +
         '<div class="p-line"><span>इस महीने वापस लिया</span><b>− ' + money(out) + '</b></div>' +
@@ -474,8 +565,8 @@
       '<button class="navbtn" data-pm="next" aria-label="अगला महीना">▶</button></div>' +
       '<div class="pm-sum"><div class="small">इस महीने के अंत तक कुल बाकी (सबका)</div><div class="big">' + sgn(totalClosing) + '</div></div>' +
       (cards || '<div class="empty">अभी तक कोई एंट्री नहीं।</div>') +
-      '<div class="pm-sub">📋 इस महीने की एंट्री</div>' +
-      '<div class="card">' + (entries || '<div style="padding:6px 0;color:var(--soft);font-size:14px;">इस महीने कोई एंट्री नहीं।</div>') + '</div>';
+      '<div class="pm-sub">इस महीने की एंट्री</div>' +
+      '<div class="card">' + (entries || '<div style="padding:6px 0;font-size:14.5px;">इस महीने कोई एंट्री नहीं।</div>') + '</div>';
   }
 
   // ---------- बटन / टैब ----------
