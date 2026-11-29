@@ -2,1735 +2,454 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
-<title>Crave Kitchen</title>
-<meta name="theme-color" content="#2E5B41">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Crave Kitchen — रिकॉर्ड</title>
+<meta name="theme-color" content="#1F6B4F">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Crave Kitchen">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Crave रिकॉर्ड">
 <style>
   :root {
-    --paper:#FAF6EC; --line:#DDD3B8; --ink:#262019; --ink-soft:#6B5F4C;
-    --green:#2E5B41; --green-soft:#E4EEE3; --clay:#A8503A; --clay-soft:#F4E4DC;
-    --card:#FFFFFF; --shadow:rgba(38,32,25,.08);
+    --bg:#F2F5F3; --card:#FFFFFF; --ink:#14201C; --soft:#5A6B64; --line:#D9E1DD;
+    --cash:#1F6B4F; --online:#2A5CA3; --exp:#B03F2E; --tint:#E8EFEB; --warn:#B03F2E;
   }
   @media (prefers-color-scheme: dark) {
-    :root { --paper:#1B1712; --line:#3A3226; --ink:#EFE7D8; --ink-soft:#B3A78F;
-      --green:#6FAE86; --green-soft:#223228; --clay:#D98468; --clay-soft:#35251F;
-      --card:#241F18; --shadow:rgba(0,0,0,.35); }
+    :root {
+      --bg:#0F1613; --card:#17211D; --ink:#E8F0EC; --soft:#97A8A0; --line:#2A3832;
+      --cash:#6FCB9F; --online:#7FB0F0; --exp:#F09A88; --tint:#1F2D27; --warn:#F09A88;
+    }
   }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--paper); color:var(--ink);
-    font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
-    padding:14px 10px 60px; line-height:1.5; }
-  .wrap { max-width:960px; margin:0 auto; }
-  header { margin-bottom:10px; border-bottom:2px solid var(--ink); padding-bottom:10px; }
-  h1 { font-family:Georgia,"Noto Serif Devanagari",serif; font-size:22px; margin:0; }
-  .tabs { display:flex; gap:8px; margin:10px 0 14px; overflow-x:auto; }
-  .tab-btn { flex:1; min-width:150px; font-size:14px; font-weight:700; padding:10px 14px;
-    border:1px solid var(--line); border-radius:9px; background:var(--card); color:var(--ink-soft); cursor:pointer; }
-  .tab-btn.active { background:var(--green); color:#fff; border-color:var(--green); }
-  .tab-panel { display:none; }
-  .tab-panel.active { display:block; }
-  .stock-summary { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin:0 0 14px; }
-  .stock-stat { background:var(--green-soft); border-radius:9px; padding:10px; text-align:center; }
-  .stock-stat .label { font-size:11px; color:var(--ink-soft); font-weight:700; }
-  .stock-stat .value { font-size:20px; font-weight:800; margin-top:2px; }
-  .stock-stat.earn { grid-column:1/-1; }
-  .stock-stat.earn .value { color:var(--green); font-size:24px; }
-  .stock-stat.neg { background:var(--clay-soft); }
-  .stock-stat.neg .value { color:var(--clay); }
-  @media (max-width:640px) { .stock-summary { grid-template-columns:repeat(2,1fr); } }
-
-  .top-row { display:grid; grid-template-columns: 1fr 220px; gap:12px; margin:14px 0; align-items:stretch; }
-  @media (max-width: 640px) { .top-row { grid-template-columns: 1fr; } }
-
-  .cash-card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:14px; }
-  .cash-card label { font-weight:700; font-size:14px; display:block; margin-bottom:6px; }
-  .cash-card input[type="date"] { font-size:16px; font-weight:700; padding:8px 10px;
-    border:1.5px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); width:100%; margin-bottom:10px; }
-  .cash-card input[type="number"] { font-size:18px; font-weight:700; padding:9px 10px;
-    border:1.5px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); width:100%; }
-  .cash-status { font-size:12.5px; color:var(--green); min-height:16px; margin-top:6px; }
-  .cash-status.err { color:var(--clay); }
-
-  .leftover-card { background:var(--green-soft); border-radius:10px; padding:14px; text-align:center;
-    display:flex; flex-direction:column; justify-content:center; }
-  .leftover-card.neg { background:var(--clay-soft); }
-  .leftover-label { font-size:12.5px; color:var(--ink-soft); font-weight:700; margin-bottom:4px; }
-  .leftover-value { font-size:28px; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums; }
-  .leftover-card.neg .leftover-value { color:var(--clay); }
-  .leftover-sub { font-size:11px; color:var(--ink-soft); margin-top:4px; }
-
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px;
-    padding:16px; margin-bottom:16px; box-shadow:0 1px 3px var(--shadow); }
-  .card h2 { font-family:Georgia,"Noto Serif Devanagari",serif; font-size:17px; margin:0 0 4px; }
-  .card .hint { color:var(--ink-soft); font-size:12.5px; margin:0 0 12px; }
-
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  thead th { text-align:left; font-size:11.5px; color:var(--ink-soft); font-weight:700;
-    border-bottom:1.5px solid var(--ink); padding:6px 4px; }
-  tbody td { padding:7px 4px; border-bottom:1px solid var(--line); vertical-align:middle; }
-  tbody tr:last-child td { border-bottom:none; }
-  .num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .name-cell { font-weight:600; }
-  .table-scroll { overflow-x:auto; }
-  .earn-cell { font-weight:800; color:var(--green); }
-  .neg-text { color:var(--clay); font-weight:800; }
-  .pos-text { color:var(--green); font-weight:800; }
-
-  input[type="number"], input[type="text"] { font-size:15px; font-variant-numeric:tabular-nums;
-    padding:6px 8px; border:1.5px solid var(--line); border-radius:6px; background:var(--paper);
-    color:var(--ink); width:90px; }
-  input[type="text"].wide { width:100%; }
-  input:focus { outline:2px solid var(--clay); outline-offset:1px; }
-
-  .total-row td { border-top:2px solid var(--ink); border-bottom:none; padding-top:12px;
-    font-weight:700; font-size:15.5px; }
-  .total-row .num { color:var(--clay); }
-
-  button.primary { font-size:14px; font-weight:700; padding:11px 18px; border-radius:8px;
-    border:none; background:var(--green); color:#fff; cursor:pointer; margin-top:12px; width:100%; }
-  button.whatsapp-btn { font-size:14px; font-weight:800; padding:11px 18px; border-radius:8px;
-    border:none; background:#25D366; color:#fff; cursor:pointer; margin-top:10px; width:100%; }
-  .whatsapp-hint { font-size:12px; color:var(--ink-soft); margin-top:6px; }
-  button.secondary { font-size:13px; font-weight:600; padding:7px 14px; border-radius:20px;
-    border:1px solid var(--line); background:var(--green-soft); color:var(--green); cursor:pointer; }
-  button.icon-btn { background:none; border:none; color:var(--ink-soft); font-size:16px; cursor:pointer; padding:2px 6px; }
-  button.icon-btn.danger { color:var(--clay); }
-  button.chip { font-size:12px; padding:4px 10px; border-radius:14px; border:1px solid var(--line);
-    background:var(--paper); color:var(--ink-soft); cursor:pointer; }
-  button.chip.on { background:var(--green); color:#fff; border-color:var(--green); }
-
-  .save-status { font-size:12.5px; color:var(--green); margin-top:8px; min-height:16px; }
-  .save-status.err { color:var(--clay); }
-
-  .add-form { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; align-items:center; }
-  .master-manage { margin-top:14px; border-top:1px dashed var(--line); padding-top:12px; }
-  .master-manage summary { cursor:pointer; font-size:13px; color:var(--green); font-weight:700; }
-  .master-row { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:6px 0; }
-  .muted { color:var(--ink-soft); }
-  .warn { color:var(--clay); font-size:12.5px; margin:8px 0 0; }
-
-  /* कुल हिसाब टैब */
-  .range-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px; }
-  .range-row label { font-weight:700; font-size:13px; display:block; margin-bottom:4px; }
-  .range-row input[type="date"] { font-size:16px; font-weight:700; padding:8px 10px;
-    border:1.5px solid var(--line); border-radius:8px; background:var(--paper); color:var(--ink); width:100%; }
-  .chip-row { display:flex; gap:6px; flex-wrap:wrap; margin:4px 0 4px; }
-  .chip-row button.chip { min-height:36px; }
-  .detail-toggle { font-size:11px; font-weight:600; color:var(--green); cursor:pointer; margin-top:2px;
-    -webkit-tap-highlight-color:transparent; user-select:none; }
-  .detail-row td { background:var(--green-soft); font-size:12.5px; padding:8px 10px; }
-  .detail-line { display:flex; justify-content:space-between; gap:8px; padding:3px 0; border-bottom:1px dashed var(--line); }
-  .detail-line:last-child { border-bottom:none; }
-  .best-box { background:var(--green-soft); border-radius:10px; padding:12px; text-align:center; margin-bottom:10px; }
-  .best-box .big { font-size:24px; font-weight:800; color:var(--green); }
-  .best-box .small { font-size:12px; color:var(--ink-soft); }
-  .sale-row { padding:8px 0; border-bottom:1px solid var(--line); }
-  .sale-row:last-child { border-bottom:none; }
-  .sale-top { display:flex; justify-content:space-between; gap:8px; font-weight:700; font-size:14px; }
-  .sale-bar { height:8px; background:var(--line); border-radius:5px; margin:5px 0 3px; overflow:hidden; }
-  .sale-bar > i { display:block; height:100%; background:var(--green); border-radius:5px; }
-  .sale-row.best .sale-bar > i { background:var(--clay); }
-  .sale-items { font-size:11.5px; color:var(--ink-soft); }
-  .day-fest, .sale-fest { font-size:11.5px; font-weight:600; color:var(--clay); margin-top:1px; }
-  .auto-box { background:var(--green-soft); border-radius:8px; padding:10px; margin-top:4px; }
-  .auto-row { display:flex; justify-content:space-between; gap:8px; font-size:13px; padding:2px 0; }
-  .auto-row b { color:var(--green); font-variant-numeric:tabular-nums; }
-  .auto-hint { font-size:11px; color:var(--ink-soft); margin-top:4px; }
-  .creamy-box { border-top:1px dashed var(--line); margin-top:14px; padding-top:10px; }
-  .creamy-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
-  .creamy-grid label { display:block; font-size:12px; font-weight:700; margin-bottom:3px; color:var(--ink-soft); }
-  .creamy-grid input, .creamy-grid select { width:100%; font-size:16px; padding:8px; border:1.5px solid var(--line);
-    border-radius:6px; background:var(--paper); color:var(--ink); min-height:44px; }
-  .sub-title { font-weight:800; font-size:14px; margin:16px 0 6px; color:var(--green); }
-
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { -webkit-text-size-adjust:100%; }
-  body { min-height:100vh; padding:
-    max(10px, env(safe-area-inset-top))
-    8px
-    max(70px, env(safe-area-inset-bottom))
-    8px; }
-  button, input { min-height:44px; }
-  input[type="number"], input[type="text"], input[type="date"] { font-size:16px; }
-  .wrap { width:100%; max-width:760px; }
-  header { position:sticky; top:0; z-index:20; background:var(--paper);
-    padding-top:4px; margin-bottom:8px; }
-  header h1 { font-size:20px; }
-  .top-row { grid-template-columns:1fr; gap:8px; margin:8px 0; }
-  .cash-card, .leftover-card, .card { border-radius:12px; }
-  .tabs { position:sticky; top:50px; z-index:19; background:var(--paper);
-    padding:6px 0; margin:0 0 8px; }
-  .tab-btn { min-width:0; padding:10px 6px; font-size:13px; }
-  .table-scroll { margin-left:-4px; margin-right:-4px; }
-  table { min-width:620px; }
-  table.stock-table { min-width:940px; }
-  table.rtable { min-width:0; }
-  table.rtable-wide { min-width:480px; }
-  .stock-summary { grid-template-columns:repeat(2,1fr); }
-  .stock-stat { padding:9px 6px; }
-  .stock-stat .value { font-size:18px; }
-  .stock-stat.earn .value { font-size:24px; }
-  button.primary, button.whatsapp-btn { min-height:48px; }
-  .add-form { display:grid; grid-template-columns:1fr 1fr auto; }
-  .add-form input { width:100% !important; min-width:0; }
-  .add-form button { min-width:70px; }
-  .master-row { min-height:48px; }
-  @media (max-width:430px) {
-    .add-form { grid-template-columns:1fr; }
-    .add-form button { width:100%; }
-    .cash-card input[type="number"] { font-size:20px; }
-    .leftover-value { font-size:25px; }
+  body {
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+    font-size:15px; line-height:1.45;
+    padding-bottom:calc(84px + env(safe-area-inset-bottom));
   }
+  button { font-family:inherit; touch-action:manipulation; cursor:pointer; }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--online); outline-offset:2px; }
 
-  /* ऑनलाइन मँगाया सामान — टिक */
-  .onl-cell { text-align:center; }
-  .onl-cell input { width:24px; height:24px; min-height:0; accent-color:var(--clay); cursor:pointer; }
-  .onl-tag { font-size:11px; font-weight:700; color:var(--clay); }
-  table.items-table { min-width:780px; }
+  /* ऊपर की पट्टी (हेडर + तारीख़ चुनने वाली पट्टी) — स्क्रॉल पर टिकी रहती है */
+  .sticky { position:sticky; top:0; z-index:30; background:var(--bg); border-bottom:1px solid var(--line);
+    padding:max(8px, env(safe-area-inset-top)) 12px 0; }
+  .t1 { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; }
+  h1 { margin:0; font-size:19px; font-weight:800; letter-spacing:-.2px; }
+  .lock { display:block; font-size:11.5px; color:var(--soft); margin-top:-2px; }
+  .icon { width:44px; height:44px; border-radius:22px; border:1px solid var(--line); background:var(--card);
+    color:var(--ink); font-size:20px; line-height:1; }
+  .icon.spin { animation:sp .8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
 
-  /* सामान की कैटेगरी बदलना */
-  .mv-btn { min-height:0 !important; height:24px; padding:0 9px; margin-left:6px; font-size:11px; font-weight:700;
-    border:1px solid var(--line); border-radius:12px; background:var(--green-soft); color:var(--green); cursor:pointer; vertical-align:middle; }
-  .modal { position:fixed; top:0; right:0; bottom:0; left:0; z-index:100; background:rgba(0,0,0,.45);
-    display:flex; align-items:flex-end; justify-content:center; }
-  .modal[hidden] { display:none; }
-  .modal-box { background:var(--card); width:100%; max-width:480px; border-radius:16px 16px 0 0;
-    padding:16px 14px max(16px, env(safe-area-inset-bottom)); max-height:88vh; overflow:auto; }
-  .modal-title { font-weight:800; font-size:16px; margin-bottom:2px; }
-  .modal-sub { font-size:12.5px; color:var(--ink-soft); margin-bottom:12px; }
-  .mv-opt { display:block; width:100%; min-height:48px; margin-bottom:8px; text-align:left; padding:0 14px; font-size:15px; font-weight:700;
-    border:1.5px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); cursor:pointer; }
-  .mv-opt.cur { background:var(--green-soft); color:var(--green); border-color:var(--green); cursor:default; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:6px 0 10px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; min-height:40px; padding:0 15px; font-size:14px; font-weight:600; white-space:nowrap;
+    border:1px solid var(--line); border-radius:20px; background:var(--card); color:var(--soft); }
+  .chip.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .custom { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; padding:0 0 10px; }
+  .custom > div { min-width:0; }
+  .custom[hidden] { display:none; }
+  .custom label { display:block; font-size:12px; font-weight:700; color:var(--soft); margin-bottom:3px; }
+  .custom input { width:100%; min-width:0; max-width:100%; min-height:46px; font-size:16px; font-weight:700; padding:8px 10px;
+    border:1.5px solid var(--line); border-radius:10px; background:var(--card); color:var(--ink); }
+  .rlabel { font-size:12.5px; color:var(--soft); padding:0 0 8px; }
+  .sticky.nofilter .chips, .sticky.nofilter .custom, .sticky.nofilter .rlabel { display:none; }
+  .sticky.nofilter { padding-bottom:8px; }
 
-  /* सामान खोजना */
-  .search-card { padding:10px 12px; }
-  .search-wrap { position:relative; }
-  .search-wrap input { width:100%; min-height:48px; font-size:16px; font-weight:600; padding:10px 44px 10px 12px;
-    border:1.5px solid var(--line); border-radius:10px; background:var(--paper); color:var(--ink); }
-  .search-wrap button { position:absolute; right:4px; top:2px; width:44px; height:44px; border:none; background:none;
-    font-size:18px; color:var(--ink-soft); cursor:pointer; display:none; }
-  .search-wrap.has button { display:block; }
-  .search-info { font-size:12.5px; color:var(--ink-soft); margin:6px 2px 0; min-height:16px; }
-  .search-info.none { color:var(--clay); font-weight:600; }
+  main { padding:12px 12px 0; max-width:640px; margin:0 auto; }
+  .view { display:none; }
+  .view.on { display:block; }
+  .status { min-height:0; margin:0 0 10px; font-size:13.5px; color:var(--soft); }
+  .status:empty { display:none; }
+  .status.err { color:var(--warn); font-weight:600; }
+  .empty { padding:26px 14px; text-align:center; color:var(--soft); font-size:14px;
+    background:var(--card); border:1px solid var(--line); border-radius:14px; }
+
+  /* कार्ड */
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin-bottom:10px; }
+  .card.sum { border:2px solid var(--ink); }
+  .ch { display:flex; justify-content:space-between; align-items:baseline; gap:8px; margin-bottom:8px; }
+  .ch .dd b { font-size:16px; font-weight:800; }
+  .ch .dd .wd { margin-left:6px; font-size:13px; color:var(--soft); font-weight:600; }
+  .ch .fest { font-size:12px; font-weight:700; color:var(--exp); text-align:right; }
+  .ch .ttl { font-size:15px; font-weight:800; }
+  .ch .sub { font-size:12px; color:var(--soft); }
+
+  .trio { display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+  .k { background:var(--tint); border-radius:10px; padding:8px 6px; text-align:center; min-width:0; }
+  .k label { display:block; font-size:11.5px; font-weight:700; color:var(--soft); }
+  .k b { display:block; font-size:16px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:1px; word-break:break-word; }
+  .k small { display:block; font-size:10.5px; font-weight:600; color:var(--soft); margin-top:2px; line-height:1.3; }
+  .k.cash b { color:var(--cash); }
+  .k.online b { color:var(--online); }
+  .k.exp b { color:var(--exp); }
+  .k small.s-cash { color:var(--cash); }
+  .k small.s-onl { color:var(--online); }
+
+  .bal { margin-top:8px; padding-top:8px; border-top:1px dashed var(--line); font-size:13px; font-weight:600; color:var(--soft); }
+  .bal .ln { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:1px 0; }
+  .bal .ln b { font-size:14.5px; font-weight:800; font-variant-numeric:tabular-nums; color:var(--ink); white-space:nowrap; }
+  .bal .ln.res b { font-size:17px; }
+  .bal.pos .ln.res b { color:var(--cash); }
+  .bal.neg .ln.res b { color:var(--exp); }
+
+  .more { width:100%; min-height:44px; margin-top:8px; border:1px solid var(--line); border-radius:10px;
+    background:var(--bg); color:var(--online); font-size:13.5px; font-weight:700; }
+  .det { display:none; margin-top:8px; padding:4px 10px; background:var(--tint); border-radius:10px; }
+  .day.open .det { display:block; }
+  .det-line { display:flex; justify-content:space-between; gap:8px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .det-line:last-child { border-bottom:none; }
+  .det-line b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .tag { display:inline-block; font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:9px; margin-left:5px; background:var(--card); }
+  .tag.cash { color:var(--cash); border:1px solid var(--cash); }
+  .tag.onl { color:var(--online); border:1px solid var(--online); }
+  .sec-name { color:var(--soft); font-size:11.5px; }
+
+  .sortrow { display:flex; gap:8px; margin:0 0 10px; }
+  .sortrow .chip { flex:1; min-height:42px; padding:0 8px; }
+
+  /* सामान इस्तेमाल */
+  .itm { padding:12px 0; border-top:1px solid var(--line); }
+  .it-head + .itm { border-top:none; padding-top:6px; }
+  .itm-top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
+  .itm-top .nm { font-weight:800; font-size:16px; min-width:0; word-break:break-word; }
+  .itm-top .am { font-weight:800; font-size:16px; color:var(--exp); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .itm-qty { margin-top:1px; font-size:13.5px; color:var(--soft); font-weight:600; }
+  .itm-split { margin-top:8px; display:grid; gap:5px; }
+  .sp { display:grid; grid-template-columns:78px 1fr auto; gap:8px; align-items:center;
+    background:var(--tint); border-radius:9px; padding:7px 10px; font-size:13.5px; }
+  .sp .tg { font-size:11.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:10px; background:var(--card); }
+  .sp.c .tg { color:var(--cash); border:1px solid var(--cash); }
+  .sp.o .tg { color:var(--online); border:1px solid var(--online); }
+  .sp .q { font-weight:600; font-variant-numeric:tabular-nums; min-width:0; }
+  .sp .a { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .wbtn { width:100%; min-height:42px; margin-top:8px; border:1px solid var(--line); border-radius:10px;
+    background:var(--bg); color:var(--online); font-size:13.5px; font-weight:700; }
+  .wl { display:none; margin-top:8px; padding:2px 10px; background:var(--tint); border-radius:10px; }
+  .itm.open .wl { display:block; }
+  .wl-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
+  .wl-row:last-child { border-bottom:none; }
+  .wl-row .wd2 { font-weight:700; }
+  .wl-row .wd2 small { display:block; font-weight:500; font-size:11.5px; color:var(--soft); }
+  .wl-row b { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .it-head { display:flex; justify-content:space-between; gap:8px; font-weight:800; font-size:15px; margin-bottom:4px; }
+  .it-head b { color:var(--exp); font-variant-numeric:tabular-nums; }
 
   /* जेब से पैसा */
-  .pm-nav { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
-  .pm-nav .mname { font-weight:800; font-size:16px; text-align:center; flex:1; }
-  .pm-sum { background:var(--green-soft); border-radius:10px; padding:10px; text-align:center; margin-bottom:10px; }
-  .pm-sum .big { font-size:24px; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums; }
-  .pm-sum .small { font-size:12px; color:var(--ink-soft); }
-  .p-card { border:1px solid var(--line); border-radius:10px; padding:12px; margin-bottom:10px; background:var(--card); }
-  .p-name { font-weight:800; font-size:16px; margin-bottom:6px; }
-  .p-line { display:flex; justify-content:space-between; gap:8px; padding:5px 0; font-size:14px; border-bottom:1px dashed var(--line); }
+  .pm-nav { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
+  .pm-nav .mname { flex:1; text-align:center; font-weight:800; font-size:17px; }
+  .navbtn { width:52px; height:48px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:18px; }
+  .pm-sum { background:var(--tint); border-radius:12px; padding:12px; text-align:center; margin-bottom:10px; }
+  .pm-sum .big { font-size:27px; font-weight:800; color:var(--cash); font-variant-numeric:tabular-nums; }
+  .pm-sum .small { font-size:12.5px; color:var(--soft); }
+  .p-name { font-weight:800; font-size:16px; margin-bottom:4px; }
+  .p-line { display:flex; justify-content:space-between; gap:8px; padding:7px 0; font-size:14px; border-bottom:1px dashed var(--line); }
   .p-line:last-child { border-bottom:none; }
   .p-line b { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .p-line.total { border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:8px; font-weight:800; }
-  .p-line.total b { color:var(--green); }
-  .p-line.total.neg b { color:var(--clay); }
-  .pm-entry { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid var(--line); font-size:13.5px; }
+  .p-line.total { border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:10px; font-weight:800; }
+  .p-line.total b { color:var(--cash); font-size:16px; }
+  .p-line.total.neg b { color:var(--exp); }
+  .pm-entry { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:10px 0; border-bottom:1px solid var(--line); font-size:14px; }
   .pm-entry:last-child { border-bottom:none; }
+  .pm-entry small { display:block; color:var(--soft); font-size:12px; }
   .pm-entry .amt { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .pm-entry .amt.put { color:var(--green); }
-  .pm-entry .amt.out { color:var(--clay); }
-  .pm-entry small { display:block; color:var(--ink-soft); font-size:11.5px; }
+  .pm-entry .amt.put { color:var(--cash); }
+  .pm-entry .amt.out { color:var(--exp); }
+  .pm-sub { margin:14px 2px 4px; font-weight:800; font-size:14.5px; }
+
+  .foot { margin:14px 2px 0; font-size:12px; color:var(--soft); line-height:1.5; }
+
+  /* नीचे की टैब पट्टी */
+  .bottom { position:fixed; left:0; right:0; bottom:0; z-index:40; display:grid; grid-template-columns:repeat(3, 1fr);
+    background:var(--card); border-top:1px solid var(--line); padding-bottom:env(safe-area-inset-bottom); }
+  .bottom button { border:none; background:transparent; color:var(--soft); min-height:58px; padding:6px 4px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+    font-size:12px; font-weight:700; border-top:3px solid transparent; }
+  .bottom button .ic { font-size:21px; line-height:1; }
+  .bottom button.on { color:var(--cash); border-top-color:var(--cash); }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <h1>Crave Kitchen</h1>
-      <button id="installBtn" class="secondary" style="display:none;padding:7px 10px;">📲 Install</button>
+
+<div class="sticky" id="sticky">
+  <div class="t1">
+    <div>
+      <h1>Crave Kitchen — रिकॉर्ड</h1>
+      <span class="lock">🔒 सिर्फ़ देखने के लिए</span>
     </div>
-  </header>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-tab="hisabTab">📋 सामान हिसाब</button>
-    <button class="tab-btn" data-tab="stockTab">📦 बना / बिका / बचा</button>
-    <button class="tab-btn" data-tab="totalTab">📊 कुल हिसाब</button>
-    <button class="tab-btn" data-tab="partnerTab">🤝 जेब से पैसा</button>
+    <button class="icon" id="refresh" aria-label="ताज़ा करो">↻</button>
   </div>
-
-  <div id="hisabTab" class="tab-panel active">
-  <div class="top-row">
-    <div class="cash-card">
-      <label for="mainDate">तारीख</label>
-      <input type="date" id="mainDate" style="margin-bottom:6px;">
-      <div class="chip-row" style="margin:0 0 4px;">
-        <button class="chip" id="entryYesterday">कल की एंट्री</button>
-        <button class="chip" id="entryToday">आज की एंट्री</button>
-      </div>
-      <div class="muted" id="mainDateHint" style="font-size:12px;margin:0 0 10px;"></div>
-      <label for="cashInput">आज कितना कैश आया ₹</label>
-      <input type="number" id="cashInput" min="0" step="1" placeholder="0" style="margin-bottom:10px;">
-      <label for="onlineInput">आज कितना ऑनलाइन आया ₹</label>
-      <input type="number" id="onlineInput" min="0" step="1" placeholder="0">
-      <div class="auto-box">
-        <div class="auto-row"><span>कुल बिक्री (कैश + ऑनलाइन)</span><b id="totalSaleActual">₹0</b></div>
-        <div class="auto-row"><span>स्टॉक के हिसाब से बिक्री</span><b id="salesToday">₹0</b></div>
-        <div class="auto-row" style="border-top:1px dashed var(--line);margin-top:4px;padding-top:6px;"><span><b style="color:var(--ink);">फ़र्क</b> (कैश+ऑनलाइन − स्टॉक)</span><b id="diffSale">₹0</b></div>
-        <div class="auto-hint" id="onlineHint"></div>
-      </div>
-      <p class="cash-status" id="cashStatus"></p>
-    </div>
-    <div class="leftover-card" id="leftoverCard">
-      <div class="leftover-label">बचा पैसा (सामान लाने के लिए)</div>
-      <div class="leftover-value" id="leftoverValue">…</div>
-      <div class="leftover-sub" id="leftoverSub"></div>
-    </div>
+  <div class="chips" id="chips">
+    <button class="chip" data-r="today">आज</button>
+    <button class="chip" data-r="week">पिछले 7 दिन</button>
+    <button class="chip on" data-r="month">इस महीने</button>
+    <button class="chip" data-r="lastmonth">पिछला महीना</button>
+    <button class="chip" data-r="custom">📅 अपनी तारीख़</button>
   </div>
-
-  <div class="card search-card">
-    <div class="search-wrap" id="searchWrap">
-      <input type="search" id="itemSearch" placeholder="🔍 सामान खोजो (English या हिंदी)" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
-      <button type="button" id="searchClear" aria-label="खोज साफ़ करो">✕</button>
-    </div>
-    <div class="search-info" id="searchInfo"></div>
+  <div class="custom" id="custom" hidden>
+    <div><label for="from">से</label><input type="date" id="from"></div>
+    <div><label for="to">तक</label><input type="date" id="to"></div>
   </div>
-
-  <div id="sections"></div>
-  <div class="card">
-    <button class="whatsapp-btn" id="whatsappFullBtn">📲 WhatsApp पर आज का पूरा हिसाब भेजें</button>
-    <p class="whatsapp-hint">सामान, खर्च, कैश और स्टॉक का पूरा साफ-साफ संदेश बनेगा।</p>
-  </div>
-  </div>
-
-  <div id="stockTab" class="tab-panel">
-    <div class="card" id="stockCard"><p class="muted">लोड हो रहा है…</p></div>
-  </div>
-
-  <div id="totalTab" class="tab-panel">
-    <div class="card">
-      <h2>📊 कुल हिसाब</h2>
-      <p class="hint">तारीख़ें चुनो — रोज़ का बचा पैसा, हर आइटम का कुल और स्टॉक की कमाई सब जुड़कर दिखेगा।</p>
-      <div class="range-row">
-        <div><label for="rangeFrom">से (From)</label><input type="date" id="rangeFrom"></div>
-        <div><label for="rangeTo">तक (To)</label><input type="date" id="rangeTo"></div>
-      </div>
-      <div class="chip-row">
-        <button class="chip" data-range="today">आज</button>
-        <button class="chip" data-range="week">पिछले 7 दिन</button>
-        <button class="chip" data-range="month">इस महीने</button>
-        <button class="chip" data-range="lastmonth">पिछला महीना</button>
-      </div>
-      <button class="primary" id="rangeLoadBtn">हिसाब निकालो</button>
-      <p class="save-status" id="rangeStatus"></p>
-    </div>
-    <div id="rangeResult"></div>
-  </div>
-
-  <div id="partnerTab" class="tab-panel">
-    <div class="card">
-      <h2>🤝 अपनी जेब से लगाया पैसा</h2>
-      <p class="hint">जब Ashu, Avnish या कोई और अपनी जेब से पैसा लगाए तो यहाँ लिखो। जब तक वो वापस न निकालें, बाकी पैसा अगले महीनों में अपने-आप आगे जुड़ता रहेगा।</p>
-      <div class="creamy-grid">
-        <div><label for="pmDate">तारीख़</label><input type="date" id="pmDate"></div>
-        <div><label for="pmPerson">किसने</label><select id="pmPerson"></select></div>
-        <div><label for="pmType">क्या हुआ</label>
-          <select id="pmType"><option value="put">पैसा लगाया (अपनी जेब से)</option><option value="out">पैसा वापस लिया (निकाला)</option></select></div>
-        <div><label for="pmAmount">रकम ₹</label><input type="number" id="pmAmount" min="0" step="1" placeholder="0"></div>
-        <div><label for="pmNew">नया नाम (लिस्ट में न हो तो)</label><input type="text" id="pmNew" placeholder="नाम"></div>
-        <div><label for="pmNote">नोट (चाहो तो)</label><input type="text" id="pmNote" placeholder="जैसे: पनीर, गैस"></div>
-      </div>
-      <button class="primary" id="pmSave">सेव करें</button>
-      <p class="save-status" id="pmStatus"></p>
-    </div>
-    <div id="pmView"></div>
-  </div>
+  <div class="rlabel" id="rlabel"></div>
 </div>
 
-<div class="modal" id="mvModal" hidden>
-  <div class="modal-box">
-    <div class="modal-title" id="mvTitle"></div>
-    <div class="modal-sub">किस कैटेगरी में डालना है? चुनते ही बदल जाएगा। इस सामान की पुरानी एंट्री भी उसी कैटेगरी में चली जाएँगी।</div>
-    <div id="mvList"></div>
-    <button class="secondary" id="mvCancel" style="width:100%;margin-top:2px;">रद्द करो</button>
-  </div>
-</div>
+<main>
+  <p class="status" id="status"></p>
+
+  <section class="view on" id="vDays">
+    <div id="sumBox"></div>
+    <div class="sortrow">
+      <button class="chip on" id="sortNew">नई तारीख़ पहले</button>
+      <button class="chip" id="sortOld">पुरानी तारीख़ पहले</button>
+    </div>
+    <div id="dayList"></div>
+    <p class="foot">कैश = उस दिन हाथ में आया पैसा · ऑनलाइन = UPI/ऑनलाइन आया पैसा · खर्च = सामान पर कुल खर्च (कैश + ऑनलाइन)। कुल आया = कैश + ऑनलाइन। सामान लाने के बाद बचा = कुल आया − सामान का कुल खर्च। किसी तारीख़ का "सामान देखें" दबाओ तो हर सामान और उसका कैश/ऑनलाइन दिखेगा।</p>
+  </section>
+
+  <section class="view" id="vItems">
+    <div id="items"></div>
+  </section>
+
+  <section class="view" id="vPm">
+    <div id="pm"><div class="empty">⏳ आ रहा है…</div></div>
+  </section>
+</main>
+
+<nav class="bottom" id="bottom">
+  <button class="on" data-t="vDays"><span class="ic">📅</span>तारीख़वार</button>
+  <button data-t="vItems"><span class="ic">📦</span>सामान</button>
+  <button data-t="vPm"><span class="ic">🤝</span>जेब से पैसा</button>
+</nav>
 
 <script>
-  // यहाँ अपने Apps Script डिप्लॉयमेंट का Web app URL डालो
+  // वही Apps Script URL जो Crave Kitchen ऐप में है। ये ऐप इससे सिर्फ़ पढ़ता है, कुछ लिखता या बदलता नहीं।
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxfbXIxB67r8No6xIIVlJ8jU6wTFl0wXYgE8k7ocv39iair5yNpIsN1URATatIuGrE1Q/exec";
 
-  let rangeAutoLoaded = false;
-  document.querySelectorAll(".tab-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById(btn.dataset.tab).classList.add("active");
-      if (btn.dataset.tab === "totalTab" && !rangeAutoLoaded) {
-        rangeAutoLoaded = true;
-        loadRange();
-      }
-      if (btn.dataset.tab === "partnerTab") loadPartner();
-    });
-  });
+  const WD = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
+  const MONTHS_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
+  let data = null;
+  let newestFirst = true;
+  let pmData = null;
+  let pmMonth = "";
 
-  function todayStr() { const d=new Date(); const tz=d.getTimezoneOffset()*60000; return new Date(d-tz).toISOString().slice(0,10); }
-  function ymd(d) { const tz=d.getTimezoneOffset()*60000; return new Date(d-tz).toISOString().slice(0,10); }
-  function money(v){ return "₹"+Math.round(Number(v)||0).toLocaleString("en-IN"); }
-  function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const money = v => "₹" + Math.round(Number(v) || 0).toLocaleString("en-IN");
+  const ymd = d => { const z = d.getTimezoneOffset() * 60000; return new Date(d - z).toISOString().slice(0, 10); };
+  const qtyStr = v => String(Math.round((Number(v) || 0) * 100) / 100);
+  pmMonth = ymd(new Date()).slice(0, 7);
 
-  let jsonpCounter = 0;
-  function jsonp(params) {
+  function fmtDay(s) {
+    const d = new Date(s + "T12:00:00");
+    if (isNaN(d)) return { main: s, sub: "" };
+    const p = s.split("-");
+    return { main: p[2] + "-" + p[1] + "-" + p[0].slice(2), sub: WD[d.getDay()] };
+  }
+  // कैटेगरी की सूची बैकएंड से (उसी क्रम में); बैकएंड पुराना हो तो पुरानी तीन
+  function getSections() {
+    if (data && data.sections && data.sections.length) return data.sections.map(x => [x.key, x.title]);
+    return [["daily", "Daily का सामान"], ["momos", "मोमोज़ बनाने का सामान"], ["packing", "Packing"]];
+  }
+  function fmtLong(s) { const p = String(s).split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] : s; }
+
+  // सिर्फ़ पढ़ने वाली कॉल (JSONP)
+  let cbN = 0;
+  function readAct(params) {
     return new Promise((resolve, reject) => {
-      const cbName = "jsonp_cb_" + (jsonpCounter++);
-      const timeout = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 15000);
-      function cleanup(){ clearTimeout(timeout); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
-      window[cbName] = (data) => { cleanup(); resolve(data); };
-      const qp = Object.assign({}, params, { callback: cbName, _t: Date.now() });
-      Object.keys(qp).forEach(k => { if (typeof qp[k] === "object") qp[k] = JSON.stringify(qp[k]); });
-      const qs = new URLSearchParams(qp).toString();
-      const script = document.createElement("script");
-      script.src = SCRIPT_URL + "?" + qs;
-      script.onerror = () => { cleanup(); reject(new Error("network")); };
-      document.body.appendChild(script);
-    });
-  }
-  // ---- स्पीड: पूरा दिन एक ही कॉल में मँगवाओ, बाकी सब कॉल इसी से जवाब पाएँगी ----
-  const BOOT_TTL_MS = 30000;
-  const bootCache = {};   // date -> { t, p }
-  function bootFor(date) {
-    const c = bootCache[date];
-    if (c && Date.now() - c.t < BOOT_TTL_MS) return c.p;
-    const p = jsonp({ action: "getBootstrap", date }).then(r => {
-      if (!r || r.error || !r.items) throw new Error("bootstrap unavailable");
-      return r;
-    });
-    bootCache[date] = { t: Date.now(), p };
-    p.catch(() => { if (bootCache[date] && bootCache[date].p === p) delete bootCache[date]; });
-    return p;
-  }
-  function clearBoot() { Object.keys(bootCache).forEach(k => delete bootCache[k]); }
-  function fromBoot(b, action, params, d) {
-    switch (action) {
-      case "getItems": return { items: (b.items[params.section] || []) };
-      case "getEntries": return { entries: (b.entries[params.section] || []) };
-      case "getCash": return { cash: b.cash || 0, online: b.online || 0 };
-      case "getCreamy": return { creamy: b.creamy || null, prev: b.creamyPrev || null };
-      case "getStockItems": return { items: b.stockItems || [] };
-      case "getStockEntries":
-        if (params.date === d) return { entries: b.stockEntries || [] };
-        if (params.date === prevDateStr(d)) return { entries: b.stockPrevEntries || [] };
-        return null;
-    }
-    return null;
-  }
-  const BOOT_READS = /^(getItems|getEntries|getCash|getStockItems|getStockEntries|getCreamy)$/;
-
-  async function call(action, extra) {
-    const params = Object.assign({ action }, extra || {});
-    if (BOOT_READS.test(action)) {
-      const d = currentDate();
-      try {
-        const b = await bootFor(d);
-        const r = fromBoot(b, action, params, d);
-        if (r) return r;
-      } catch (e) { /* पुराना backend हो या कॉल फेल हो तो नीचे वाला सीधा रास्ता चलेगा */ }
-    }
-    if (params.payload) params.payload = JSON.stringify(params.payload);
-    if (/^(save|add|toggle|delete)/.test(action)) clearBoot();
-    const result = await jsonp(params);
-    if (/^(save|add|toggle|delete)/.test(action)) clearBoot();
-    if (/^(save|add|toggle|delete)/.test(action) && result && result.ok === false) {
-      throw new Error(result.error || "सेव नहीं हो पाया");
-    }
-    return result;
-  }
-  function safeCall(action, extra) { return call(action, extra).catch(() => null); }
-
-  // सामान की कैटेगरी — इसी क्रम में दिखती हैं (Code.gs की सूची से मेल खानी चाहिए)
-  const SECTIONS = [
-    { key: "daily", title: "Vegetables / Raw Material" },
-    { key: "packing", title: "Packaging and Disposable" },
-    { key: "momos", title: "Momo Production Ingredients" },
-    { key: "staff", title: "Staff and External Payment" },
-    { key: "fuel", title: "Fuel and Transportation" },
-    { key: "evening", title: "Evening Shop Expense" },
-    { key: "shopmaint", title: "Shop Maintenance" },
-    { key: "other", title: "Other" }
-  ];
-
-  // ---- एंट्री की तारीख़: आप रोज़ पिछले दिन का हिसाब भरते हो, इसलिए शुरू में "कल" ही चुनी रहेगी ----
-  function yesterdayStr() { const d = new Date(); d.setDate(d.getDate() - 1); return ymd(d); }
-  let entryMode = "yesterday";
-  try { entryMode = localStorage.getItem("entryMode") || "yesterday"; } catch (e) {}
-  function updateModeUI() {
-    const v = document.getElementById("mainDate").value;
-    const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-    const dt = new Date(v + "T12:00:00");
-    const wd = isNaN(dt) ? "" : names[dt.getDay()];
-    document.getElementById("entryYesterday").classList.toggle("on", v === yesterdayStr());
-    document.getElementById("entryToday").classList.toggle("on", v === todayStr());
-    const tag = v === yesterdayStr() ? "कल की एंट्री" : (v === todayStr() ? "आज की एंट्री" : "पुरानी तारीख़");
-    document.getElementById("mainDateHint").textContent = wd + " — " + tag;
-  }
-  function applyEntryMode(mode, remember) {
-    entryMode = mode;
-    if (remember) { try { localStorage.setItem("entryMode", mode); } catch (e) {} }
-    document.getElementById("mainDate").value = mode === "today" ? todayStr() : yesterdayStr();
-    updateModeUI();
-  }
-  applyEntryMode(entryMode, false);
-  function reloadForDate() { loadCash(); loadTodaySales(); renderAllSections(); renderStock(); }
-  document.getElementById("entryYesterday").addEventListener("click", () => { applyEntryMode("yesterday", true); reloadForDate(); });
-  document.getElementById("entryToday").addEventListener("click", () => { applyEntryMode("today", true); reloadForDate(); });
-  function currentDate() { return document.getElementById("mainDate").value || todayStr(); }
-
-  // sectionTotals = सिर्फ़ कैश से लिया सामान; sectionOnline = ऑनलाइन मँगाया सामान (कैश से नहीं कटेगा)
-  const sectionTotals = {}, sectionOnline = {};
-  SECTIONS.forEach(s => { sectionTotals[s.key] = 0; sectionOnline[s.key] = 0; });
-
-  function updateLeftover() {
-    const cash = parseFloat(document.getElementById("cashInput").value) || 0;
-    const cashExp = SECTIONS.reduce((a, s) => a + (sectionTotals[s.key] || 0), 0);
-    const onlExp = SECTIONS.reduce((a, s) => a + (sectionOnline[s.key] || 0), 0);
-    const leftover = cash - cashExp;
-    const card = document.getElementById("leftoverCard");
-    const val = document.getElementById("leftoverValue");
-    const sub = document.getElementById("leftoverSub");
-    val.textContent = money(Math.abs(leftover));
-    card.classList.toggle("neg", leftover < 0);
-    sub.textContent = leftover < 0
-      ? "कमी है"
-      : "कैश खर्च: " + money(cashExp) + (onlExp ? " | ऑनलाइन खर्च: " + money(onlExp) : "");
-  }
-
-  async function loadCash() {
-    const date = currentDate();
-    try {
-      const c = await call("getCash", { date });
-      document.getElementById("cashInput").value = c.cash || "";
-      document.getElementById("onlineInput").value = c.online || "";
-    } catch (e) {}
-    updateLeftover();
-    updateOnline();
-  }
-  let cashSaveTimer = null;
-  function scheduleCashSave() {
-    clearTimeout(cashSaveTimer);
-    const statusEl = document.getElementById("cashStatus");
-    cashSaveTimer = setTimeout(async () => {
-      const date = currentDate();
-      const cash = parseFloat(document.getElementById("cashInput").value) || 0;
-      const online = parseFloat(document.getElementById("onlineInput").value) || 0;
-      statusEl.textContent = "सेव हो रहा है…"; statusEl.classList.remove("err");
-      try { await call("saveCash", { payload: { date, cash, online } }); statusEl.textContent = "✓ सेव हो गया"; }
-      catch (e) { statusEl.textContent = "⚠ " + e.message; statusEl.classList.add("err"); }
-    }, 600);
-  }
-  document.getElementById("cashInput").addEventListener("input", () => { updateLeftover(); updateOnline(); scheduleCashSave(); });
-  document.getElementById("onlineInput").addEventListener("input", () => { updateOnline(); scheduleCashSave(); });
-
-  // ---- ऑनलाइन अपने-आप: आज की मोमोज़ बिक्री (स्टॉक से) − कैश ----
-  let todaySales = 0;
-  function updateOnline() {
-    const cash = parseFloat(document.getElementById("cashInput").value) || 0;
-    const online = parseFloat(document.getElementById("onlineInput").value) || 0;
-    const actual = cash + online;
-    document.getElementById("totalSaleActual").textContent = money(actual);
-    document.getElementById("salesToday").textContent = money(todaySales);
-    const hint = document.getElementById("onlineHint");
-    const diff = actual - todaySales;
-    const diffEl = document.getElementById("diffSale");
-    diffEl.textContent = (diff > 0 ? "+" : (diff < 0 ? "−" : "")) + money(Math.abs(diff));
-    diffEl.style.color = diff < 0 ? "var(--clay)" : "var(--green)";
-    if (!todaySales) hint.textContent = "स्टॉक वाले टैब में आज का स्टॉक और रेट भरकर सेव करो, तब दोनों बिक्री का मिलान दिखेगा।";
-    else if (Math.abs(diff) < 1) hint.textContent = "✓ कैश + ऑनलाइन, स्टॉक के हिसाब से बिल्कुल बराबर है।";
-    else if (diff > 0) hint.textContent = "असली बिक्री स्टॉक से " + money(diff) + " ज़्यादा है।";
-    else hint.textContent = "असली बिक्री स्टॉक से " + money(-diff) + " कम है — खराब/खाया हुआ माल तो नहीं छूटा?";
-  }
-  async function loadTodaySales() {
-    const date = currentDate();
-    try {
-      const [cur, prev, cres] = await Promise.all([
-        call("getStockEntries", { date }),
-        safeCall("getStockEntries", { date: prevDateStr(date) }),
-        safeCall("getCreamy", { date })
-      ]);
-      const cm = cres && cres.creamy;
-      const prevMap = {};
-      ((prev && prev.entries) || []).forEach(e => { prevMap[e.itemId] = Number(e.leftover) || 0; });
-      let total = 0;
-      ((cur && cur.entries) || []).forEach(e => {
-        const sold = (prevMap[e.itemId] || 0) + (Number(e.made) || 0) - (Number(e.leftover) || 0) - (Number(e.waste) || 0);
-        const pl = (cm && String(cm.baseItemId) === String(e.itemId)) ? cm.plates : 0;
-        total += plateEarn(sold, e.pcsPerPlate, e.rate, pl) + (Number(e.fried) || 0) * (Number(e.friedRate) || 0);
-      });
-      if (cm && cm.plates > 0) total += cm.plates * cm.rate;
-      todaySales = total;
-    } catch (err) { todaySales = 0; }
-    updateOnline();
-  }
-  document.getElementById("mainDate").addEventListener("change", () => { updateModeUI(); loadCash(); loadTodaySales(); renderAllSections(); renderStock(); });
-
-  async function renderAllSections() {
-    const container = document.getElementById("sections");
-    container.innerHTML = SECTIONS.map(s => `<div class="card" id="card-${s.key}"><p class="muted">लोड हो रहा है…</p></div>`).join("");
-    await Promise.all(SECTIONS.map(s => renderSection(s.key, s.title)));
-    updateLeftover();
-  }
-
-  async function renderSection(section, title) {
-    const date = currentDate();
-    const cardEl = document.getElementById("card-" + section);
-    let masterRes, entriesRes;
-    try {
-      [masterRes, entriesRes] = await Promise.all([
-        call("getItems", { section }), call("getEntries", { section, date })
-      ]);
-    } catch (e) {
-      cardEl.innerHTML = `<h2>${esc(title)}</h2><p class="warn">⚠ लोड नहीं हो पाया।</p>
-        <button class="secondary" id="retry-${section}">फिर कोशिश करें</button>`;
-      document.getElementById("retry-" + section).addEventListener("click", () => renderSection(section, title));
-      return;
-    }
-    const items = (masterRes.items || []).filter(it => it.active);
-    // एक ही सामान एक दिन में कुछ कैश से और कुछ ऑनलाइन भी आ सकता है — इसलिए दोनों की अलग मात्रा/रेट
-    const existingC = {}, existingO = {};
-    (entriesRes.entries || []).forEach(e => { (e.online ? existingO : existingC)[e.itemId] = e; });
-
-    let rows = items.map(it => {
-      const exC = existingC[it.id], exO = existingO[it.id];
-      return `<tr data-id="${it.id}" data-unit="${esc(it.unit)}">
-        <td class="name-cell">${esc(it.name)}<div class="muted" style="font-size:11px;">${esc(it.unit)}<button type="button" class="mv-btn" data-move="${it.id}" data-name="${esc(it.name)}">📂 कैटेगरी</button></div></td>
-        <td class="num"><input type="number" class="qty-input" min="0" step="0.01" value="${exC?exC.quantity:''}" placeholder="0"></td>
-        <td class="num"><input type="number" class="rate-input" min="0" step="0.01" value="${(exC && exC.rate) ? exC.rate : (it.rate || '')}" placeholder="0"></td>
-        <td class="num"><input type="number" class="oqty-input" min="0" step="0.01" value="${exO?exO.quantity:''}" placeholder="0"></td>
-        <td class="num"><input type="number" class="orate-input" min="0" step="0.01" value="${(exO && exO.rate) ? exO.rate : (it.rate || '')}" placeholder="0"></td>
-        <td class="num row-total">₹0</td>
-      </tr>`;
-    }).join("");
-
-    cardEl.innerHTML = `
-      <h2>${esc(title)}</h2>
-      <p class="hint">कैश से जितना लाए वो "कैश" में, और जितना ऑनलाइन मँगाया वो "ऑनलाइन" में भरो। एक ही सामान दोनों तरह आया हो तो दोनों में भर दो — ऑनलाइन वाला खर्च कैश से नहीं कटेगा।</p>
-      <div class="table-scroll">
-        <table class="items-table">
-          <thead><tr><th>सामान</th><th class="num">कैश मात्रा</th><th class="num">कैश ₹/यूनिट</th><th class="num">ऑनलाइन मात्रा</th><th class="num">ऑनलाइन ₹/यूनिट</th><th class="num">कुल ₹</th></tr></thead>
-          <tbody id="body-${section}">${rows || '<tr><td colspan="6" class="muted">कोई सक्रिय आइटम नहीं है।</td></tr>'}</tbody>
-          <tfoot><tr class="total-row"><td colspan="5">कुल</td><td class="num" id="total-${section}">₹0</td></tr></tfoot>
-        </table>
-      </div>
-      <button class="primary" id="save-${section}">सेव करें</button>
-      <p class="save-status" id="status-${section}"></p>
-
-      <details class="master-manage">
-        <summary>+ नया सामान जोड़ें / सूची बदलें</summary>
-        <div class="add-form">
-          <input type="text" id="newName-${section}" placeholder="नाम" class="wide" style="flex:2;">
-          <input type="text" id="newUnit-${section}" placeholder="यूनिट (किलो/पीस)" style="flex:1;">
-          <button class="secondary" id="addBtn-${section}">जोड़ें</button>
-        </div>
-        <div id="masterList-${section}" style="margin-top:12px;"></div>
-      </details>`;
-
-    const body = document.getElementById("body-" + section);
-    function recalc() {
-      let cashTotal = 0, onlTotal = 0;
-      body.querySelectorAll("tr[data-id]").forEach(tr => {
-        const cAmt = (parseFloat(tr.querySelector(".qty-input").value) || 0) * (parseFloat(tr.querySelector(".rate-input").value) || 0);
-        const oAmt = (parseFloat(tr.querySelector(".oqty-input").value) || 0) * (parseFloat(tr.querySelector(".orate-input").value) || 0);
-        tr.querySelector(".row-total").innerHTML = money(cAmt + oAmt) + (oAmt ? '<div class="onl-tag">ऑनलाइन ' + money(oAmt) + '</div>' : '');
-        cashTotal += cAmt; onlTotal += oAmt;
-      });
-      document.getElementById("total-" + section).textContent = money(cashTotal + onlTotal);
-      sectionTotals[section] = cashTotal;
-      sectionOnline[section] = onlTotal;
-      updateLeftover();
-    }
-    body.querySelectorAll("input").forEach(inp => inp.addEventListener("input", recalc));
-    recalc();
-
-    document.getElementById("save-" + section).addEventListener("click", async () => {
-      const statusEl = document.getElementById("status-" + section);
-      statusEl.textContent = "सेव हो रहा है…"; statusEl.classList.remove("err");
-      const entries = [];
-      body.querySelectorAll("tr[data-id]").forEach(tr => {
-        const base = {
-          itemId: tr.getAttribute("data-id"),
-          itemName: tr.querySelector(".name-cell").childNodes[0].textContent.trim(),
-          unit: tr.getAttribute("data-unit")
-        };
-        // कैश वाली लाइन (हमेशा, ताकि रेट याद रहे)
-        entries.push(Object.assign({}, base, {
-          quantity: parseFloat(tr.querySelector(".qty-input").value) || 0,
-          rate: parseFloat(tr.querySelector(".rate-input").value) || 0,
-          online: false
-        }));
-        // ऑनलाइन वाली अलग लाइन (सिर्फ़ तब जब भरी हो)
-        const oq = parseFloat(tr.querySelector(".oqty-input").value) || 0;
-        const orr = parseFloat(tr.querySelector(".orate-input").value) || 0;
-        if (oq > 0 || orr > 0) entries.push(Object.assign({}, base, { quantity: oq, rate: orr, online: true }));
-      });
-      try {
-        await call("saveEntries", { section, payload: { date, entries } });
-        statusEl.textContent = "✓ सेव हो गया";
-      } catch (e) { statusEl.textContent = "⚠ " + e.message; statusEl.classList.add("err"); }
-    });
-
-    renderMasterManage(section, masterRes.items || []);
-    document.getElementById("addBtn-" + section).addEventListener("click", async () => {
-      const name = document.getElementById("newName-" + section).value.trim();
-      const unit = document.getElementById("newUnit-" + section).value.trim();
-      if (!name || !unit) { alert("नाम और यूनिट दोनों भरें"); return; }
-      await call("addItem", { section, payload: { name, unit } });
-      renderSection(section, title);
-    });
-    applySearch();   // दोबारा बनी सूची पर चल रही खोज फिर से लगाओ
-  }
-
-  // ===================================================================
-  // 🔍 सामान खोजना — English में खोजो तो हिंदी नाम वाला सामान भी मिलेगा (और हिंदी में खोजो तो भी)
-  // हिंदी नाम को अंग्रेज़ी अक्षरों में बदलकर (panir ≈ paneer) और आम नामों की सूची से मिलाया जाता है
-  // ===================================================================
-  const D_CONS = {"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","ळ":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h"};
-  const D_VOW = {"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o"};
-  const D_MATRA = {"ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","े":"e","ै":"ai","ो":"o","ौ":"au","ृ":"ri","ॉ":"o"};
-  const isDev = c => !!c && /[\u0900-\u097F]/.test(c);
-
-  function translit(str) {
-    const ch = Array.from(String(str));
-    let out = "";
-    for (let i = 0; i < ch.length; i++) {
-      const c = ch[i];
-      if (D_CONS[c]) {
-        if (ch[i + 1] === "़") i++;          // नुक़्ता छोड़ दो
-        const nx = ch[i + 1];
-        if (D_MATRA[nx]) { out += D_CONS[c] + D_MATRA[nx]; i++; }
-        else if (nx === "्") { out += D_CONS[c]; i++; }   // आधा अक्षर
-        else out += D_CONS[c] + (isDev(nx) ? "a" : "");    // शब्द के अंत में 'a' नहीं
-      }
-      else if (D_VOW[c]) out += D_VOW[c];
-      else if (c === "ं" || c === "ँ") out += "n";
-      else if (c === "ः") out += "h";
-      else if (isDev(c)) { /* बाकी चिह्न छोड़ दो */ }
-      else out += c;
-    }
-    return out;
-  }
-  // स्वर हटाकर ढाँचा बनाओ: paneer / panir / पनीर → pnr, tomato / tamatar → tmt(r)
-  function skel(s) {
-    return String(s).toLowerCase().replace(/[^a-z]/g, "")
-      .replace(/ph/g, "p").replace(/[cq]/g, "k").replace(/x/g, "ks").replace(/f/g, "p")
-      .replace(/[vw]/g, "b").replace(/z/g, "j").replace(/h/g, "").replace(/[aeiouy]/g, "")
-      .replace(/(.)\1+/g, "$1");
-  }
-  // हिंदी नाम → आम अंग्रेज़ी / रोमन नाम (और भी जोड़ सकते हो)
-  const ALIASES = [
-    ["पनीर", "paneer cheese"], ["गोभी", "gobhi cauliflower gobi"], ["पत्ता गोभी", "patta gobhi cabbage"],
-    ["प्याज", "pyaz pyaaz onion"], ["धनिया", "dhaniya coriander"], ["टमाटर", "tamatar tomato"],
-    ["गाजर", "gajar carrot"], ["अदरक", "adrak ginger"], ["हरी मिर्च", "hari mirch green chilli chili"],
-    ["लाल मिर्च", "lal mirch red chilli chili powder"], ["मिर्च", "mirch chilli chili"],
-    ["लहसन", "lahsun lasan garlic"], ["लहसुन", "lahsun lasan garlic"], ["पेट्रोल", "petrol fuel"],
-    ["मैदा", "maida flour"], ["सोयाबीन", "soyabean soya soybean"], ["अजीनोमोटो", "ajinomoto msg"],
-    ["चाट मसाला", "chaat masala chat"], ["मसाला", "masala spice"], ["नमक", "namak salt"],
-    ["तेल", "tel oil"], ["मेयोनीज़", "mayonnaise mayonaise mayo"], ["मेयोनीज", "mayonnaise mayo"], ["बटर", "butter"],
-    ["मक्खन", "makhan butter"], ["गैस", "gas cylinder"], ["आलू", "aloo potato"], ["नींबू", "nimbu lemon"],
-    ["मटर", "matar peas"], ["शिमला", "shimla capsicum"], ["पुदीना", "pudina mint"], ["दही", "dahi curd"],
-    ["चीनी", "cheeni chini sugar"], ["चावल", "chawal rice"], ["दूध", "doodh dudh milk"], ["पानी", "paani pani water"],
-    ["सॉस", "sauce sos"], ["मशरूम", "mushroom"], ["पैकेट", "packet pack"], ["थैली", "thaili bag polythene"],
-    ["प्लेट", "plate"], ["टिशू", "tissue paper"], ["कैरी", "carry bag"], ["पॉलीथिन", "polythene packing"]
-  ];
-  function rowWords(name) {
-    let extra = "";
-    ALIASES.forEach(a => { if (name.indexOf(a[0]) !== -1) extra += " " + a[1]; });
-    return (name + " " + translit(name) + extra).toLowerCase().split(/\s+/).filter(Boolean).map(w => [w, skel(w)]);
-  }
-  function matchRow(words, q) {
-    const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
-    return toks.every(tok => {
-      const ts = skel(tok);
-      // सीधा मेल, या स्वर हटाने के बाद ढाँचे का मेल (कम से कम 2 अक्षर, और शब्द के ढाँचे के लगभग पूरे हिस्से जितना)
-      return words.some(w => w[0].indexOf(tok) !== -1 || (ts.length >= 2 && w[1].indexOf(ts) === 0 && ts.length >= w[1].length - 2));
+      const cb = "rcb_" + Date.now() + "_" + (cbN++);
+      const timer = setTimeout(() => { clean(); reject(new Error("जवाब नहीं आया, दोबारा कोशिश करो")); }, 20000);
+      const sc = document.createElement("script");
+      function clean() { clearTimeout(timer); delete window[cb]; if (sc.parentNode) sc.parentNode.removeChild(sc); }
+      window[cb] = x => { clean(); resolve(x); };
+      sc.onerror = () => { clean(); reject(new Error("इंटरनेट या सर्वर की दिक्कत")); };
+      sc.src = SCRIPT_URL + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, _t: Date.now() }));
+      document.body.appendChild(sc);
     });
   }
 
-  function applySearch() {
-    const inp = document.getElementById("itemSearch");
-    const q = inp ? inp.value.trim() : "";
-    document.getElementById("searchWrap").classList.toggle("has", !!inp.value);
-    let total = 0;
-    SECTIONS.forEach(sec => {
-      const card = document.getElementById("card-" + sec.key);
-      if (!card) return;
-      let shown = 0;
-      card.querySelectorAll("tbody tr[data-id]").forEach(tr => {
-        if (!tr._w) tr._w = rowWords(tr.querySelector(".name-cell").childNodes[0].textContent.trim());
-        const ok = !q || matchRow(tr._w, q);
-        tr.style.display = ok ? "" : "none";
-        if (ok) shown++;
-      });
-      card.style.display = (!q || shown) ? "" : "none";   // खोज चलने पर जिस हिस्से में कुछ न मिले वो छुपा दो
-      total += shown;
-    });
-    const info = document.getElementById("searchInfo");
-    info.classList.toggle("none", !!q && total === 0);
-    info.textContent = !q ? "" : (total ? total + " सामान मिले" : "कुछ नहीं मिला — नया सामान जोड़ना हो तो खोज साफ़ करके, सूची के नीचे \"+ नया सामान जोड़ें\" दबाओ");
-  }
-  document.getElementById("itemSearch").addEventListener("input", applySearch);
-  document.getElementById("itemSearch").addEventListener("keydown", e => {
-    if (e.key !== "Enter") return;
-    e.preventDefault();
-    const first = Array.from(document.querySelectorAll("#sections tbody tr[data-id]")).find(tr => tr.style.display !== "none" && tr.closest(".card").style.display !== "none");
-    if (first) { const q = first.querySelector(".qty-input"); q.focus(); q.select(); }
-  });
-  document.getElementById("searchClear").addEventListener("click", () => {
-    const inp = document.getElementById("itemSearch");
-    inp.value = ""; applySearch(); inp.focus();
-  });
-
-  // ===================================================================
-  // 📂 सामान की कैटेगरी बदलना — किसी भी सामान को दूसरी कैटेगरी में डाल सकते हो
-  // ===================================================================
-  let mvItem = null;
-  const MV_FIELDS = ["qty-input", "rate-input", "oqty-input", "orate-input"];
-  function snapInputs() {        // कैटेगरी बदलने पर सूची दोबारा बनती है, इसलिए भरा हुआ (बिना सेव किया) याद रखो
-    const snap = {};
-    document.querySelectorAll("#sections tr[data-id]").forEach(tr => {
-      snap[tr.getAttribute("data-id")] = MV_FIELDS.map(c => tr.querySelector("." + c).value);
-    });
-    return snap;
-  }
-  function restoreInputs(snap) {
-    document.querySelectorAll("#sections tr[data-id]").forEach(tr => {
-      const v = snap[tr.getAttribute("data-id")];
-      if (!v) return;
-      MV_FIELDS.forEach((c, i) => {
-        const el = tr.querySelector("." + c);
-        if (el.value !== v[i]) { el.value = v[i]; el.dispatchEvent(new Event("input", { bubbles: true })); }
-      });
-    });
-  }
-  function closeMove() { document.getElementById("mvModal").hidden = true; mvItem = null; }
-  function openMove(id, name, cur) {
-    mvItem = { id, name, cur };
-    document.getElementById("mvTitle").textContent = "“" + name + "” को कहाँ डालना है?";
-    document.getElementById("mvList").innerHTML = SECTIONS.map(s =>
-      `<button type="button" class="mv-opt ${s.key === cur ? 'cur' : ''}" data-sec="${s.key}" ${s.key === cur ? 'disabled' : ''}>${s.key === cur ? '✓ ' : ''}${esc(s.title)}${s.key === cur ? ' (अभी यहीं है)' : ''}</button>`).join("");
-    document.getElementById("mvModal").hidden = false;
-  }
-  document.getElementById("mvCancel").addEventListener("click", closeMove);
-  document.getElementById("mvModal").addEventListener("click", ev => { if (ev.target.id === "mvModal") closeMove(); });
-  document.getElementById("sections").addEventListener("click", ev => {
-    const b = ev.target.closest("[data-move]");
-    if (!b) return;
-    const card = b.closest(".card");
-    openMove(b.getAttribute("data-move"), b.getAttribute("data-name") || "", card ? card.id.replace("card-", "") : "");
-  });
-  document.getElementById("mvList").addEventListener("click", async ev => {
-    const b = ev.target.closest("[data-sec]");
-    if (!b || b.disabled || !mvItem) return;
-    const item = mvItem, sec = b.getAttribute("data-sec");
-    closeMove();
-    const snap = snapInputs();
-    let res;
-    try { res = await call("saveItemCategory", { payload: { id: item.id, section: sec } }); }
-    catch (e) { alert("कैटेगरी नहीं बदल पाई: " + e.message); return; }
-    if (!res || res.ok !== true) {
-      alert("कैटेगरी नहीं बदल पाई। " + ((res && res.error) ? res.error : "Code.gs का नया version deploy करके दोबारा कोशिश करो।"));
-      return;
-    }
-    await renderAllSections();
-    restoreInputs(snap);
-    const info = document.getElementById("searchInfo");
-    const sc = SECTIONS.find(x => x.key === sec);
-    info.classList.remove("none");
-    info.textContent = "✓ “" + item.name + "” अब " + (sc ? sc.title : sec) + " में है";
-  });
-
-  function renderMasterManage(section, items) {
-    const el = document.getElementById("masterList-" + section);
-    if (!el) return;
-    el.innerHTML = items.map(it => `
-      <div class="master-row">
-        <span>${esc(it.name)} <span class="muted">(${esc(it.unit)})</span> ${it.active ? '' : '<span class="muted">— बंद</span>'}</span>
-        <span>
-          <button class="chip" data-move="${it.id}" data-name="${esc(it.name)}">📂 कैटेगरी</button>
-          <button class="chip ${it.active?'on':''}" data-toggle="${it.id}">${it.active?'सक्रिय':'बंद'}</button>
-          <button class="icon-btn danger" data-del="${it.id}">हटाएं</button>
-        </span>
-      </div>`).join("");
-    el.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", async () => {
-      await call("toggleItem", { payload: { id: b.getAttribute("data-toggle") } });
-      renderAllSections();
-    }));
-    el.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
-      if (!confirm("ये आइटम पूरी तरह हटा दें?")) return;
-      await call("deleteItem", { payload: { id: b.getAttribute("data-del") } });
-      renderAllSections();
-    }));
-  }
-
-  loadCash();
-  loadTodaySales();
-  renderAllSections();
-  renderStock();
-
-  // ===================================================================
-  // मोमोज़ स्टॉक — आज कितने बने, कितने बचे, ₹/प्लेट, पीस/प्लेट → कमाई
-  // कमाई = (बिके पीस ÷ पीस/प्लेट) × ₹/प्लेट   (पीस/प्लेट खाली हो तो 1 माना जाएगा)
-  // ===================================================================
-
-  function prevDateStr(dateStr) {
-    const d = new Date(dateStr + "T00:00:00");
-    d.setDate(d.getDate() - 1);
-    const tz = d.getTimezoneOffset() * 60000;
-    return new Date(d - tz).toISOString().slice(0, 10);
-  }
-
-  // क्रीमी की हर प्लेट में 1 प्लेट पनीर मोमोज़ लगती है, इसलिए पनीर की सादी प्लेटें = कुल प्लेटें − क्रीमी प्लेटें
-  function plateEarn(sold, pcs, rate, creamyPlates) {
-    const p = Number(pcs) > 0 ? Number(pcs) : 1;
-    return Math.max(Math.max(Number(sold) || 0, 0) / p - (Number(creamyPlates) || 0), 0) * (Number(rate) || 0);
-  }
-  function earnOf(sold, pcs, rate) {
-    const p = Number(pcs) > 0 ? Number(pcs) : 1;
-    return Math.max(Number(sold) || 0, 0) / p * (Number(rate) || 0);
-  }
-
-  async function sendFullWhatsApp() {
-    const btn = document.getElementById("whatsappFullBtn");
-    btn.textContent = "⏳ पूरा हिसाब तैयार हो रहा है…";
-    btn.disabled = true;
-
-    try {
-      const date = currentDate();
-
-      const [cashRes, secRes, stockRes, stockPrevRes, stockItemsRes, creamyRes] =
-        await Promise.all([
-          call("getCash", { date }),
-          Promise.all(SECTIONS.map(s => call("getEntries", { section: s.key, date }))),
-          call("getStockEntries", { date }),
-          safeCall("getStockEntries", { date: prevDateStr(date) }),
-          call("getStockItems"),
-          safeCall("getCreamy", { date })
-        ]);
-
-      const money = v => "₹" + Math.round(Number(v) || 0).toLocaleString("en-IN");
-      const sectionText = (title, res) => {
-        const arr = res.entries || [];
-        let total = 0, onlTotal = 0;
-        const out = ["📦 *" + title + "*"];
-        if (!arr.length) {
-          out.push("• कोई एंट्री नहीं");
-          return { text: out.join("\n"), total: 0, onl: 0 };
-        }
-        arr.forEach(e => {
-          const qty = Number(e.quantity) || 0;
-          const rate = Number(e.rate) || 0;
-          const lineTotal = Number(e.total) || qty * rate;
-          total += lineTotal;
-          if (e.online) onlTotal += lineTotal;
-          out.push("• " + e.itemName + ": " + qty + " " + (e.unit || "") +
-                   " × " + money(rate) + " = " + money(lineTotal) + (e.online ? " 🌐ऑनलाइन" : ""));
-        });
-        out.push("• *कुल: " + money(total) + "*" + (onlTotal ? " (इसमें ऑनलाइन " + money(onlTotal) + ")" : ""));
-        return { text: out.join("\n"), total, onl: onlTotal };
-      };
-
-      // जिस कैटेगरी में आज कोई एंट्री नहीं, वो मैसेज में नहीं जाएगी (मैसेज छोटा रहेगा)
-      const secParts = SECTIONS.map((s, i) => ({ r: secRes[i] || { entries: [] }, t: s.title }))
-        .filter(x => (x.r.entries || []).length)
-        .map(x => sectionText(x.t, x.r));
-
-      const cash = Number(cashRes.cash) || 0;
-      const expense = secParts.reduce((a, x) => a + x.total, 0);
-      const onlExpense = secParts.reduce((a, x) => a + x.onl, 0);
-      const cashExpense = expense - onlExpense;
-      const cashLeft = cash - cashExpense;
-
-      const prevMap = {};
-      (stockPrevRes && stockPrevRes.entries || []).forEach(e => prevMap[e.itemId] = Number(e.leftover) || 0);
-      const stockMap = {};
-      (stockRes.entries || []).forEach(e => stockMap[e.itemId] = e);
-
-      const stockItems = (stockItemsRes.items || []).filter(it => it.active);
-      let made = 0, sold = 0, leftover = 0, available = 0, earned = 0;
-      const stockLines = ["📦 *आज का बना / बिका / बचा स्टॉक*"];
-
-      if (!stockItems.length) {
-        stockLines.push("• कोई स्टॉक आइटम नहीं");
-      } else {
-        stockItems.forEach(it => {
-          const e = stockMap[it.id];
-          const prev = prevMap[it.id] || 0;
-          const m = e ? Number(e.made) || 0 : 0;
-          const l = e ? Number(e.leftover) || 0 : 0;
-          const r = e ? Number(e.rate) || 0 : 0;
-          const pcs = e ? Number(e.pcsPerPlate) || 0 : 0;
-          const a = prev + m;
-          const w = e ? Number(e.waste) || 0 : 0;
-          const s = a - l - w;
-          const plW = (creamyRes && creamyRes.creamy && String(creamyRes.creamy.baseItemId) === String(it.id)) ? creamyRes.creamy.plates : 0;
-          const frW = e ? Number(e.fried) || 0 : 0;
-          const frRW = e ? Number(e.friedRate) || 0 : 0;
-          const earn = plateEarn(s, pcs, r, plW) + frW * frRW;
-
-          made += m; sold += s; leftover += l; available += a; earned += earn;
-
-          stockLines.push("• *" + it.name + "*");
-          stockLines.push("  कल बचा: " + prev + " " + it.unit);
-          stockLines.push("  आज बना: " + m + " " + it.unit);
-          stockLines.push("  कुल उपलब्ध: " + a + " " + it.unit);
-          stockLines.push("  आज बिका: " + s + " " + it.unit);
-          stockLines.push("  आज बचा: " + l + " " + it.unit);
-          if (w) stockLines.push("  खराब / खाया: " + w + " " + it.unit);
-          if (r) stockLines.push("  ₹/प्लेट: " + money(r) + (pcs ? " (" + pcs + " पीस/प्लेट)" : ""));
-          if (frW) stockLines.push("  🍳 फ्राइड: " + frW + " प्लेट × " + money(frRW) + " एक्स्ट्रा");
-          stockLines.push("  💰 आज की कमाई: " + money(earn));
-        });
-      }
-
-      const cmW = creamyRes && creamyRes.creamy;
-      if (cmW && cmW.plates > 0) {
-        const ceW = cmW.plates * cmW.rate;
-        earned += ceW;
-        stockLines.push("• *🥣 क्रीमी मोमोज़*");
-        stockLines.push("  आज बिकी: " + cmW.plates + " प्लेट × " + money(cmW.rate));
-        stockLines.push("  💰 क्रीमी की कमाई: " + money(ceW));
-      }
-      const online = Number(cashRes.online) || 0;
-      const lines = [
-        "📋 *Crave Kitchen — आज का पूरा हिसाब*",
-        "📅 *तारीख:* " + date,
-        "",
-        "💰 *आज की कमाई (बिक्री): " + money(earned) + "*",
-        "",
-        secParts.length ? secParts.map(x => x.text).join("\n\n") : "📦 आज सामान की कोई एंट्री नहीं",
-        "",
-        "💰 *कैश और खर्च*",
-        "• आज का कैश: " + money(cash),
-        "• आज ऑनलाइन आया: " + money(online),
-        "• कुल बिक्री (कैश + ऑनलाइन): " + money(cash + online),
-        "• स्टॉक के हिसाब से बिक्री: " + money(earned),
-        "• कुल सामान खर्च: " + money(expense) + (onlExpense ? " (कैश " + money(cashExpense) + " + ऑनलाइन " + money(onlExpense) + ")" : ""),
-        "• बचा पैसा (कैश − कैश खर्च): " + money(cashLeft),
-        "",
-        stockLines.join("\n"),
-        "",
-        "📊 *स्टॉक का कुल*",
-        "• आज बना: " + made,
-        "• कुल उपलब्ध: " + available,
-        "• आज बिका: " + sold,
-        "• आज बचा: " + leftover,
-        "• 💰 आज की कमाई (बिक्री): " + money(earned),
-        "",
-        "✅ हिसाब Crave Kitchen WebApp से बनाया गया है।"
-      ];
-
-      const url = "https://wa.me/?text=" + encodeURIComponent(lines.join("\n"));
-      window.open(url, "_blank");
-    } catch (e) {
-      alert("पूरा WhatsApp हिसाब तैयार नहीं हो पाया: " + e.message);
-    } finally {
-      btn.textContent = "📲 WhatsApp पर आज का पूरा हिसाब भेजें";
-      btn.disabled = false;
-    }
-  }
-
-  document.getElementById("whatsappFullBtn").addEventListener("click", sendFullWhatsApp);
-
-  async function renderStock() {
-    const date = currentDate();
-    const cardEl = document.getElementById("stockCard");
-    cardEl.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
-    let masterRes, entriesRes, prevRes, creamyRes;
-    try {
-      [masterRes, entriesRes, prevRes, creamyRes] = await Promise.all([
-        call("getStockItems"), call("getStockEntries", { date }),
-        safeCall("getStockEntries", { date: prevDateStr(date) }),
-        safeCall("getCreamy", { date })
-      ]);
-    } catch (e) {
-      cardEl.innerHTML = `<h2>बना / बिका / बचा स्टॉक</h2><p class="warn">⚠ लोड नहीं हो पाया।</p>
-        <button class="secondary" id="retry-stock">फिर कोशिश करें</button>`;
-      document.getElementById("retry-stock").addEventListener("click", renderStock);
-      return;
-    }
-    const items = (masterRes.items || []).filter(it => it.active);
-    const existing = {};
-    (entriesRes.entries || []).forEach(e => { existing[e.itemId] = e; });
-    const prevLeftover = {};
-    const prevRate = {};
-    const prevPcs = {};
-    ((prevRes && prevRes.entries) || []).forEach(e => {
-      prevLeftover[e.itemId] = e.leftover;
-      prevRate[e.itemId] = e.rate;
-      prevPcs[e.itemId] = e.pcsPerPlate;
-    });
-
-    // क्रीमी की सेव/कल की वैल्यू (रेट और सामान-लागत कल की अपने-आप भर जाएगी)
-    const cToday = creamyRes && creamyRes.creamy;
-    const cPrev = creamyRes && creamyRes.prev;
-    const cSrc = cToday || cPrev || {};
-    const cPlatesVal = cToday ? (cToday.plates || '') : '';
-    const cRateVal = cSrc.rate || 150;
-    const cCostVal = cSrc.cost || 70;
-    let cBaseId = cSrc.baseItemId || '';
-    if (!items.some(it => String(it.id) === String(cBaseId))) {
-      const guess = items.find(it => /पनीर|paneer/i.test(it.name)) || items[0];
-      cBaseId = guess ? guess.id : '';
-    }
-
-    // फ्राइड का एक्स्ट्रा ₹/प्लेट — आज का सेव है तो वही, वरना कल का, वरना 10
-    const anyFriedToday = Object.keys(existing).map(k => existing[k]).find(x => Number(x.friedRate) > 0);
-    const anyFriedPrev = ((prevRes && prevRes.entries) || []).find(x => Number(x.friedRate) > 0);
-    const friedRateVal = anyFriedToday ? anyFriedToday.friedRate : (anyFriedPrev ? anyFriedPrev.friedRate : 10);
-
-    let rows = items.map(it => {
-      const ex = existing[it.id];
-      const yesterday = prevLeftover[it.id] || 0;
-      // आज का रेट/पीस सेव है तो वही, वरना कल का अपने-आप भर जाएगा (बदलना हो तो बदल सकते हो)
-      const rateVal = ex ? (ex.rate || '') : (prevRate[it.id] || '');
-      const pcsVal = ex ? (ex.pcsPerPlate || '') : (prevPcs[it.id] || '');
-      return `<tr data-id="${it.id}" data-prev="${yesterday}">
-        <td class="name-cell">${esc(it.name)}<div class="muted" style="font-size:11px;">${esc(it.unit)}</div></td>
-        <td class="num" style="color:var(--ink-soft);">${yesterday}</td>
-        <td class="num"><input type="number" class="made-input" min="0" step="1" value="${ex?ex.made:''}" placeholder="0"></td>
-        <td class="num available-cell">0</td>
-        <td class="num"><input type="number" class="leftover-input" min="0" step="1" value="${ex?ex.leftover:''}" placeholder="0"></td>
-        <td class="num"><input type="number" class="waste-input" min="0" step="1" value="${ex && ex.waste ? ex.waste : ''}" placeholder="0"></td>
-        <td class="num sold-cell">0</td>
-        <td class="num"><input type="number" class="pcs-input" min="1" step="1" value="${pcsVal}" placeholder="10"></td>
-        <td class="num"><input type="number" class="rate-input" min="0" step="0.01" value="${rateVal}" placeholder="0"></td>
-        <td class="num earn-cell">₹0</td>
-      </tr>`;
-    }).join("");
-
-    cardEl.innerHTML = `
-      <h2>मोमोज़ स्टॉक</h2>
-      <p class="hint">${esc(date)} — कल का बचा स्टॉक अपने-आप आएगा। आज कितने बने और दिन के अंत में कितने बचे भरो। कमाई निकालने के लिए पीस/प्लेट और ₹/प्लेट डालो (कमाई = बिके ÷ पीस/प्लेट × ₹/प्लेट)।</p>
-      <div class="stock-summary">
-        <div class="stock-stat"><div class="label">आज बने</div><div class="value" id="stockMadeTotal">0</div></div>
-        <div class="stock-stat"><div class="label">कुल उपलब्ध</div><div class="value" id="stockAvailableTotal">0</div></div>
-        <div class="stock-stat"><div class="label">आज बचे</div><div class="value" id="stockLeftoverTotal">0</div></div>
-        <div class="stock-stat"><div class="label">खराब / खाया</div><div class="value" id="stockWasteTotal">0</div></div>
-        <div class="stock-stat"><div class="label">आज बिके</div><div class="value" id="stockSoldTotal">0</div></div>
-        <div class="stock-stat earn"><div class="label">💰 आज की कमाई</div><div class="value" id="stockEarnTotal">₹0</div></div>
-      </div>
-      <p class="whatsapp-hint" id="stockLossLine" style="margin-top:-6px;margin-bottom:10px;"></p>
-      <div class="table-scroll">
-        <table class="stock-table">
-          <thead><tr><th>आइटम</th><th class="num">कल बचे</th><th class="num">आज बने</th><th class="num">कुल उपलब्ध</th><th class="num">आज बचे</th><th class="num">खराब / खाया</th><th class="num">आज बिके</th><th class="num">पीस/प्लेट</th><th class="num">₹/प्लेट</th><th class="num">कमाई ₹</th></tr></thead>
-          <tbody id="stockBody">${rows || '<tr><td colspan="10" class="muted">कोई सक्रिय आइटम नहीं है।</td></tr>'}</tbody>
-        </table>
-      </div>
-      <div class="creamy-box">
-        <div class="sub-title" style="margin-top:4px;">🍳 फ्राइड मोमोज़</div>
-        <p class="hint" style="margin-bottom:8px;">ग्राहक फ्राइड मँगाए तो हर प्लेट पर एक्स्ट्रा पैसे मिलते हैं। हर आइटम की कितनी प्लेट फ्राइड बिकी वो भरो — ये प्लेटें ऊपर "आज बिके" में पहले से गिनी हुई हैं, यहाँ सिर्फ़ एक्स्ट्रा ₹ कमाई में जुड़ेगा।</p>
-        <div class="creamy-grid">
-          ${items.map(it => `<div><label>${esc(it.name)} — फ्राइड प्लेट</label><input type="number" class="fried-input" data-fid="${esc(it.id)}" min="0" step="1" value="${existing[it.id] && existing[it.id].fried ? existing[it.id].fried : ''}" placeholder="0"></div>`).join("")}
-          <div><label for="friedRate">फ्राइड एक्स्ट्रा ₹/प्लेट</label><input type="number" id="friedRate" min="0" step="0.01" value="${friedRateVal}"></div>
-        </div>
-        <p class="whatsapp-hint" id="friedLine" style="font-weight:700;"></p>
-      </div>
-      <div class="creamy-box">
-        <div class="sub-title" style="margin-top:4px;">🥣 क्रीमी मोमोज़</div>
-        <p class="hint" style="margin-bottom:8px;">क्रीमी की 1 प्लेट में 1 प्लेट पनीर मोमोज़ लगती है। आज कितनी क्रीमी प्लेट बिकी, वो यहाँ भरो — पनीर की उतनी प्लेटें सादी बिक्री से घट जाएँगी और क्रीमी की कमाई उसके अपने ₹/प्लेट से जुड़ेगी।</p>
-        <div class="creamy-grid">
-          <div><label for="creamyPlates">आज क्रीमी प्लेट बिकी</label><input type="number" id="creamyPlates" min="0" step="1" value="${cPlatesVal}" placeholder="0"></div>
-          <div><label for="creamyRate">क्रीमी ₹/प्लेट</label><input type="number" id="creamyRate" min="0" step="0.01" value="${cRateVal}"></div>
-          <div><label for="creamyCost">क्रीमी का अलग सामान ₹/प्लेट</label><input type="number" id="creamyCost" min="0" step="0.01" value="${cCostVal}"></div>
-          <div><label for="creamyBase">कौन सा मोमोज़ लगता है</label>
-            <select id="creamyBase">${items.map(it => `<option value="${esc(it.id)}" ${String(it.id) === String(cBaseId) ? 'selected' : ''}>${esc(it.name)}</option>`).join("")}</select></div>
-        </div>
-        <p class="whatsapp-hint" id="creamyLine" style="font-weight:700;"></p>
-      </div>
-      <button class="primary" id="saveStockBtn">सेव करें</button>
-      <button class="whatsapp-btn" id="whatsappStockBtn">📲 WhatsApp पर आज का पूरा हिसाब भेजें</button>
-      <p class="whatsapp-hint">पहले सेव करें, फिर WhatsApp बटन दबाकर पूरा हिसाब शेयर करें।</p>
-      <p class="save-status" id="stockStatus"></p>
-
-      <div class="master-manage">
-        <div style="font-weight:800;color:var(--green);font-size:15px;margin-bottom:8px;">
-          ➕ नया आइटम जोड़ें
-        </div>
-        <p class="hint" style="margin-bottom:8px;">
-          जैसे: Paneer Momos, Veg Momos, Spring Roll, Burger आदि।
-        </p>
-        <div class="add-form">
-          <input type="text" id="newStockName" placeholder="आइटम का नाम" class="wide" style="flex:2;">
-          <input type="text" id="newStockUnit" placeholder="यूनिट: पीस / प्लेट / किलो" style="flex:1;">
-          <button class="secondary" id="addStockBtn" style="white-space:nowrap;">+ जोड़ें</button>
-        </div>
-        <div id="stockAddStatus" class="save-status"></div>
-        <div style="font-weight:700;margin-top:12px;font-size:13px;">आइटम की सूची</div>
-        <div id="stockMasterList" style="margin-top:6px;"></div>
-      </div>`;
-
-    const body = document.getElementById("stockBody");
-    const cBase = () => document.getElementById("creamyBase").value;
-    const cPlates = () => parseFloat(document.getElementById("creamyPlates").value) || 0;
-    const cRate = () => parseFloat(document.getElementById("creamyRate").value) || 0;
-    const friedOf = id => { const el = document.querySelector('.fried-input[data-fid="' + id + '"]'); return el ? (parseFloat(el.value) || 0) : 0; };
-    const fRate = () => parseFloat(document.getElementById("friedRate").value) || 0;
-    const cCost = () => parseFloat(document.getElementById("creamyCost").value) || 0;
-    function recalcStock() {
-      let madeTotal = 0, availableTotal = 0, leftoverTotal = 0, soldTotal = 0, earnTotal = 0, wasteTotal = 0, lossTotal = 0, friedTotal = 0;
-      body.querySelectorAll("tr[data-id]").forEach(tr => {
-        const prev = parseFloat(tr.getAttribute("data-prev")) || 0;
-        const made = parseFloat(tr.querySelector(".made-input").value) || 0;
-        const leftover = parseFloat(tr.querySelector(".leftover-input").value) || 0;
-        const waste = parseFloat(tr.querySelector(".waste-input").value) || 0;
-        const pcs = parseFloat(tr.querySelector(".pcs-input").value) || 0;
-        const rate = parseFloat(tr.querySelector(".rate-input").value) || 0;
-        const available = prev + made;
-        const sold = available - leftover - waste;
-        const plates = String(tr.getAttribute("data-id")) === String(cBase()) ? cPlates() : 0;
-        const friedP = friedOf(tr.getAttribute("data-id"));
-        const earn = plateEarn(sold, pcs, rate, plates) + friedP * fRate();
-        friedTotal += friedP;
-        tr.querySelector(".available-cell").textContent = available;
-        tr.querySelector(".sold-cell").textContent = sold;
-        tr.querySelector(".earn-cell").textContent = money(earn);
-        madeTotal += made;
-        availableTotal += available;
-        leftoverTotal += leftover;
-        soldTotal += sold;
-        earnTotal += earn;
-        wasteTotal += waste;
-        lossTotal += waste / (pcs > 0 ? pcs : 1) * rate;
-      });
-      const set = (id, value) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = value;
-      };
-      set("stockMadeTotal", madeTotal);
-      set("stockAvailableTotal", availableTotal);
-      set("stockLeftoverTotal", leftoverTotal);
-      set("stockSoldTotal", soldTotal);
-      set("stockWasteTotal", wasteTotal);
-      set("friedLine", friedTotal ? "🍳 फ्राइड: " + friedTotal + " प्लेट × " + money(fRate()) + " = " + money(friedTotal * fRate()) + " एक्स्ट्रा कमाई" : "");
-      set("stockLossLine", wasteTotal ? "खराब / खाए हुए माल का अनुमानित नुकसान: " + money(lossTotal) : "");
-      const cEarn = cPlates() * cRate();
-      const cCostTotal = cPlates() * cCost();
-      earnTotal += cEarn;
-      set("stockEarnTotal", money(earnTotal));
-      set("creamyLine", cPlates() ? "🥣 क्रीमी: " + cPlates() + " प्लेट × " + money(cRate()) + " = " + money(cEarn) + "  |  अलग सामान लागत " + money(cCostTotal) + "  |  क्रीमी से बचत " + money(cEarn - cCostTotal) : "");
-    }
-    recalcStock();
-    body.querySelectorAll("tr[data-id]").forEach(tr => {
-      tr.querySelectorAll("input").forEach(inp => inp.addEventListener("input", recalcStock));
-    });
-    document.querySelectorAll(".fried-input, #friedRate").forEach(el => el.addEventListener("input", recalcStock));
-    ["creamyPlates", "creamyRate", "creamyCost", "creamyBase"].forEach(id => {
-      const el = document.getElementById(id);
-      el.addEventListener("input", recalcStock);
-      el.addEventListener("change", recalcStock);
-    });
-
-    document.getElementById("saveStockBtn").addEventListener("click", async () => {
-      const statusEl = document.getElementById("stockStatus");
-      statusEl.textContent = "सेव हो रहा है…"; statusEl.classList.remove("err");
-      const entries = [];
-      body.querySelectorAll("tr[data-id]").forEach(tr => {
-        entries.push({
-          itemId: tr.getAttribute("data-id"),
-          itemName: tr.querySelector(".name-cell").childNodes[0].textContent.trim(),
-          made: parseFloat(tr.querySelector(".made-input").value) || 0,
-          leftover: parseFloat(tr.querySelector(".leftover-input").value) || 0,
-          waste: parseFloat(tr.querySelector(".waste-input").value) || 0,
-          fried: friedOf(tr.getAttribute("data-id")),
-          friedRate: fRate(),
-          rate: parseFloat(tr.querySelector(".rate-input").value) || 0,
-          pcsPerPlate: parseFloat(tr.querySelector(".pcs-input").value) || 0
-        });
-      });
-      try {
-        await call("saveStockEntries", { payload: { date, entries } });
-        await call("saveCreamy", { payload: { date, plates: cPlates(), rate: cRate(), cost: cCost(), baseItemId: cBase() } });
-        loadTodaySales();
-        // सेव के बाद शीट से सीधे दोबारा पढ़कर जाँचो कि फ्राइड सच में सेव हुआ या नहीं
-        let verifyMsg = "";
-        try {
-          const sentFried = entries.reduce((s, x) => s + (Number(x.fried) || 0), 0);
-          const chk = await jsonp({ action: "getStockEntries", date });
-          const got = (chk && chk.entries) || [];
-          if (got.length && got.some(r => r.fried === undefined)) {
-            verifyMsg = "⚠ फ्राइड सेव नहीं हुआ — Apps Script का Code.gs पुराना है। नया Code.gs डालकर New version Deploy करो।";
-          } else {
-            const gotFried = got.reduce((s, r) => s + (Number(r.fried) || 0), 0);
-            if (Math.abs(gotFried - sentFried) > 0.001) {
-              verifyMsg = "⚠ फ्राइड मेल नहीं खाया — भेजा " + sentFried + " प्लेट, शीट में " + gotFried + " मिला। दोबारा सेव करके देखो।";
-            }
-          }
-        } catch (e2) { /* जाँच न हो पाए तो सेव का नतीजा वैसा ही दिखाओ */ }
-        statusEl.textContent = verifyMsg || "✓ सेव हो गया";
-        if (verifyMsg) statusEl.classList.add("err");
-      } catch (e) { statusEl.textContent = "⚠ " + e.message; statusEl.classList.add("err"); }
-    });
-
-    document.getElementById("whatsappStockBtn").addEventListener("click", async () => {
-      const btn = document.getElementById("whatsappStockBtn");
-      btn.textContent = "⏳ हिसाब तैयार हो रहा है…";
-      btn.disabled = true;
-
-      try {
-        // बैकएंड से ताज़ा सेव डेटा लो ताकि मैसेज में सेव की हुई वैल्यू जाएँ
-        const latest = await call("getStockEntries", { date });
-        const lcr = await safeCall("getCreamy", { date });
-        const cmS = lcr && lcr.creamy;
-        const saved = {};
-        (latest.entries || []).forEach(e => { saved[e.itemId] = e; });
-
-        const lines = [];
-        lines.push("📋 *Crave Kitchen — आज का स्टॉक हिसाब*");
-        lines.push("📅 तारीख: " + date);
-        lines.push("");
-
-        let totalMade = 0, totalAvailable = 0, totalLeftover = 0, totalSold = 0, totalEarn = 0;
-        let hasData = false;
-
-        items.forEach(it => {
-          const e = saved[it.id];
-          const prev = prevLeftover[it.id] || 0;
-          const made = e ? Number(e.made) || 0 : 0;
-          const leftover = e ? Number(e.leftover) || 0 : 0;
-          const rate = e ? Number(e.rate) || 0 : 0;
-          const pcs = e ? Number(e.pcsPerPlate) || 0 : 0;
-          const available = prev + made;
-          const waste = e ? Number(e.waste) || 0 : 0;
-          const sold = available - leftover - waste;
-          const plS = (cmS && String(cmS.baseItemId) === String(it.id)) ? cmS.plates : 0;
-          const frS = e ? Number(e.fried) || 0 : 0;
-          const frRS = e ? Number(e.friedRate) || 0 : 0;
-          const earn = plateEarn(sold, pcs, rate, plS) + frS * frRS;
-
-          if (made || leftover || prev) hasData = true;
-
-          totalMade += made;
-          totalAvailable += available;
-          totalLeftover += leftover;
-          totalSold += sold;
-          totalEarn += earn;
-
-          lines.push("🔹 *" + it.name + "*");
-          lines.push("   • कल बचा: " + prev + " " + it.unit);
-          lines.push("   • आज बना: " + made + " " + it.unit);
-          lines.push("   • कुल उपलब्ध: " + available + " " + it.unit);
-          lines.push("   • आज बिका: " + sold + " " + it.unit);
-          lines.push("   • आज बचा: " + leftover + " " + it.unit);
-          if (waste) lines.push("   • खराब / खाया: " + waste + " " + it.unit);
-          if (rate) lines.push("   • ₹/प्लेट: ₹" + Math.round(rate * 100) / 100 + (pcs ? " (" + pcs + " पीस/प्लेट)" : ""));
-          if (frS) lines.push("   • 🍳 फ्राइड: " + frS + " प्लेट × " + money(frRS) + " एक्स्ट्रा");
-          lines.push("   • 💰 कमाई: " + money(earn));
-          lines.push("");
-        });
-
-        if (cmS && cmS.plates > 0) {
-          const ceS = cmS.plates * cmS.rate;
-          totalEarn += ceS;
-          hasData = true;
-          lines.push("🥣 *क्रीमी मोमोज़*");
-          lines.push("   • आज बिकी: " + cmS.plates + " प्लेट × " + money(cmS.rate));
-          lines.push("   • 💰 कमाई: " + money(ceS));
-          lines.push("");
-        }
-
-        // आज की कुल कमाई सबसे ऊपर (तारीख़ के ठीक नीचे)
-        lines.splice(3, 0, "💰 *आज की कमाई (बिक्री): " + money(totalEarn) + "*", "");
-
-        lines.push("📊 *कुल हिसाब*");
-        lines.push("• आज बना: " + totalMade);
-        lines.push("• कुल उपलब्ध: " + totalAvailable);
-        lines.push("• आज बिका: " + totalSold);
-        lines.push("• आज बचा: " + totalLeftover);
-        lines.push("• 💰 आज की कमाई (बिक्री): " + money(totalEarn));
-        lines.push("");
-        lines.push("✅ हिसाब Crave Kitchen WebApp से बनाया गया है।");
-
-        if (!hasData) {
-          lines.splice(3, 0, "⚠️ आज अभी कोई स्टॉक एंट्री नहीं है।");
-          lines.push("");
-        }
-
-        const message = lines.join("\n");
-        const url = "https://wa.me/?text=" + encodeURIComponent(message);
-        window.open(url, "_blank");
-
-      } catch (e) {
-        alert("WhatsApp हिसाब तैयार नहीं हो पाया: " + e.message);
-      } finally {
-        btn.textContent = "📲 WhatsApp पर आज का पूरा हिसाब भेजें";
-        btn.disabled = false;
-      }
-    });
-
-    const mm = document.getElementById("stockMasterList");
-    mm.innerHTML = (masterRes.items || []).map(it => `
-      <div class="master-row">
-        <span>${esc(it.name)} <span class="muted">(${esc(it.unit)})</span> ${it.active ? '' : '<span class="muted">— बंद</span>'}</span>
-        <span>
-          <button class="chip ${it.active?'on':''}" data-toggle="${it.id}">${it.active?'सक्रिय':'बंद'}</button>
-          <button class="icon-btn danger" data-del="${it.id}">हटाएं</button>
-        </span>
-      </div>`).join("");
-    mm.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("click", async () => {
-      await call("toggleStockItem", { payload: { id: b.getAttribute("data-toggle") } });
-      renderStock();
-    }));
-    mm.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", async () => {
-      if (!confirm("ये आइटम पूरी तरह हटा दें?")) return;
-      await call("deleteStockItem", { payload: { id: b.getAttribute("data-del") } });
-      renderStock();
-    }));
-    document.getElementById("addStockBtn").addEventListener("click", async () => {
-      const nameEl = document.getElementById("newStockName");
-      const unitEl = document.getElementById("newStockUnit");
-      const statusEl = document.getElementById("stockAddStatus");
-      const name = nameEl.value.trim();
-      const unit = unitEl.value.trim() || "पीस";
-
-      if (!name) {
-        statusEl.textContent = "⚠ पहले आइटम का नाम डालो";
-        statusEl.classList.add("err");
-        nameEl.focus();
-        return;
-      }
-
-      statusEl.textContent = "जोड़ रहा हूँ…";
-      statusEl.classList.remove("err");
-
-      try {
-        await call("addStockItem", { payload: { name, unit } });
-        nameEl.value = "";
-        unitEl.value = "";
-        statusEl.textContent = "✓ " + name + " जोड़ दिया गया";
-        setTimeout(renderStock, 250);
-      } catch (e) {
-        statusEl.textContent = "⚠ " + e.message;
-        statusEl.classList.add("err");
-      }
-    });
-  }
-
-  // ===================================================================
-  // 📊 कुल हिसाब — तारीख़ों की रेंज: रोज़ का बचा पैसा + हर आइटम का कुल + स्टॉक कमाई
-  // ===================================================================
-  let lastRange = null;
-
-  const WDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-  function wdOf(s) { const d = new Date(String(s) + "T12:00:00"); return isNaN(d) ? "" : WDAYS[d.getDay()]; }
-  function fmtDate(s) { const p = String(s).split("-"); return p.length === 3 ? p[2] + "-" + p[1] + " (" + wdOf(s) + ")" : s; }
-  function fmtDateFull(s) { const p = String(s).split("-"); return p.length === 3 ? p[2] + "-" + p[1] + "-" + p[0] + " (" + wdOf(s) + ")" : s; }
-  function festOf(d) { return (lastRange && lastRange.festivals && lastRange.festivals[d]) || ""; }
-  function qtyStr(v) { return String(Math.round((Number(v) || 0) * 100) / 100); }
-
+  // ---------- तारीख़ चुनना ----------
   function setRange(kind) {
     const now = new Date();
     let from = new Date(now), to = new Date(now);
-    if (kind === "week") { from.setDate(now.getDate() - 6); }
-    else if (kind === "month") { from = new Date(now.getFullYear(), now.getMonth(), 1); }
+    if (kind === "week") from.setDate(now.getDate() - 6);
+    else if (kind === "month") from = new Date(now.getFullYear(), now.getMonth(), 1);
     else if (kind === "lastmonth") {
       from = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       to = new Date(now.getFullYear(), now.getMonth(), 0);
     }
-    document.getElementById("rangeFrom").value = ymd(from);
-    document.getElementById("rangeTo").value = ymd(to);
+    $("from").value = ymd(from);
+    $("to").value = ymd(to);
+  }
+  function markChip(kind) {
+    document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("on", c.dataset.r === kind));
   }
 
-  document.getElementById("rangeFrom").value = ymd(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
-  document.getElementById("rangeTo").value = todayStr();
-  document.querySelectorAll("[data-range]").forEach(b => b.addEventListener("click", () => {
-    setRange(b.getAttribute("data-range"));
-    loadRange();
-  }));
-  document.getElementById("rangeLoadBtn").addEventListener("click", loadRange);
-  // "कब-कब देखें" पर क्लिक करने पर तारीख-वार details खुलें/बंद हों
-  document.getElementById("rangeResult").addEventListener("click", (ev) => {
-    const tg = ev.target.closest(".detail-toggle");
-    if (!tg) return;
-    const row = document.getElementById(tg.getAttribute("data-target"));
-    if (!row) return;
-    const open = row.style.display === "none";
-    row.style.display = open ? "table-row" : "none";
-    const word = tg.textContent.indexOf("दिन") > -1 ? "दिन" : "बार आया";
-    tg.textContent = tg.getAttribute("data-count") + " " + word + (open ? " — बंद करें ▴" : " — कब-कब देखें ▾");
-  });
-
-  async function loadRange() {
-    const from = document.getElementById("rangeFrom").value || todayStr();
-    const to = document.getElementById("rangeTo").value || from;
-    const statusEl = document.getElementById("rangeStatus");
-    const resEl = document.getElementById("rangeResult");
-    statusEl.textContent = "⏳ हिसाब निकल रहा है…"; statusEl.classList.remove("err");
+  async function load() {
+    const from = $("from").value, to = $("to").value || from;
+    if (!from) return;
+    const st = $("status");
+    st.className = "status"; st.textContent = "⏳ रिकॉर्ड आ रहा है…";
+    $("rlabel").textContent = fmtLong(from) + " से " + fmtLong(to);
     try {
-      const r = await jsonp({ action: "getRangeSummary", from, to });
-      if (!r || r.error || !r.totals) throw new Error(r && r.error ? r.error : "बैकएंड में नया Code.gs डालकर दोबारा Deploy करो");
-      lastRange = r;
-      statusEl.textContent = "";
-      renderRange(r);
+      const r = await readAct({ action: "getRangeSummary", from, to });
+      if (!r || r.error || !r.totals) throw new Error(r && r.error ? r.error : "बैकएंड से जवाब ठीक नहीं आया");
+      data = r;
+      st.textContent = "";
+      // नई कैटेगरी तभी दिखेंगी जब Code.gs का नया version deploy हो चुका हो
+      if (!r.sections) {
+        st.className = "status err";
+        st.textContent = "⚠ Code.gs का पुराना version चल रहा है, इसलिए पुरानी कैटेगरी दिख रही हैं। नया Code.gs डालकर New version deploy करो।";
+      }
     } catch (e) {
-      statusEl.textContent = "⚠ " + e.message; statusEl.classList.add("err");
-      resEl.innerHTML = "";
+      data = null;
+      st.className = "status err"; st.textContent = "⚠ " + e.message;
     }
+    render();
   }
 
-  function renderRange(r) {
-    const t = r.totals;
-    const negTotal = t.leftover < 0;
-
-    const dayRows = (r.days || []).map(d => `<tr>
-        <td class="name-cell">${esc(fmtDate(d.date))}${festOf(d.date) ? '<div class="day-fest">🎉 ' + esc(festOf(d.date)) + '</div>' : ''}</td>
-        <td class="num">${money(d.cash)}</td>
-        <td class="num">${money(d.online || 0)}</td>
-        <td class="num">${money(d.expense)}${d.onlineExp ? '<div class="onl-tag">ऑनलाइन ' + money(d.onlineExp) + '</div>' : ''}</td>
-        <td class="num ${d.leftover < 0 ? 'neg-text' : 'pos-text'}">${d.leftover < 0 ? '−' : ''}${money(Math.abs(d.leftover))}</td>
-      </tr>`).join("");
-
-    const itemCards = SECTIONS.map(s => {
-      const arr = (r.items && r.items[s.key]) || [];
-      if (!arr.length) return "";   // जिस कैटेगरी में इस रेंज में कुछ नहीं, उसका कार्ड नहीं दिखाओ
-      const rows = arr.map((it, ix) => {
-        const dl = it.days || [];
-        const lines = dl.map(x => `<div class="detail-line"><span>📅 ${esc(fmtDate(x.date))}</span><span>${qtyStr(x.qty)} ${esc(it.unit || "")} × ${money(x.rate)} = <b>${money(x.amount)}</b>${x.online ? ' <span class="onl-tag">ऑनलाइन</span>' : ''}</span></div>`).join("");
-        const id = "det-" + s.key + "-" + ix;
-        return `<tr>
-          <td class="name-cell">${esc(it.name)}
-            <div class="detail-toggle" data-target="${id}" data-count="${dl.length}">${dl.length} बार आया — कब-कब देखें ▾</div></td>
-          <td class="num">${qtyStr(it.qty)} ${esc(it.unit || "")}</td>
-          <td class="num">${money(it.amount)}</td>
-        </tr>
-        <tr class="detail-row" id="${id}" style="display:none;"><td colspan="3">${lines}</td></tr>`;
-      }).join("");
-      return `<div class="card">
-        <h2>${esc(s.title)} — आइटम-वार कुल</h2>
-        <div class="table-scroll"><table class="rtable">
-          <thead><tr><th>सामान</th><th class="num">कुल मात्रा</th><th class="num">कुल ₹</th></tr></thead>
-          <tbody>${rows || '<tr><td colspan="3" class="muted">इस रेंज में कोई एंट्री नहीं।</td></tr>'}</tbody>
-          <tfoot><tr class="total-row"><td colspan="2">कुल</td><td class="num">${money(t[s.key])}</td></tr></tfoot>
-        </table></div>
-      </div>`;
-    }).join("");
-
-    const st = r.stock || { items: [], totals: { made: 0, sold: 0, earn: 0 } };
-    const stockRows = (st.items || []).map((it, ix) => {
-      const dl = it.days || [];
-      const lines = dl.map(x => `<div class="detail-line"><span>📅 ${esc(fmtDate(x.date))}</span><span>बने ${qtyStr(x.made)} · बिके ${qtyStr(x.sold)}${x.waste ? ' · खराब ' + qtyStr(x.waste) : ''}${x.fried ? ' · फ्राइड ' + qtyStr(x.fried) : ''} · <b>${money(x.earn)}</b></span></div>`).join("");
-      const id = "det-stock-" + ix;
-      return `<tr>
-        <td class="name-cell">${esc(it.name)}
-          <div class="detail-toggle" data-target="${id}" data-count="${dl.length}">${dl.length} दिन — कब-कब देखें ▾</div></td>
-        <td class="num">${qtyStr(it.made)}</td>
-        <td class="num">${qtyStr(it.sold)}</td>
-        <td class="num earn-cell">${money(it.earn)}</td>
-      </tr>
-      <tr class="detail-row" id="${id}" style="display:none;"><td colspan="4">${lines}</td></tr>`;
-    }).join("");
-
-    document.getElementById("rangeResult").innerHTML = `
-      <div class="card">
-        <h2>${esc(fmtDateFull(r.from))} से ${esc(fmtDateFull(r.to))}</h2>
-        ${r.festSource === 'fixed' ? '<p class="warn">⚠ त्योहार Google calendar से नहीं आ पाए। Apps Script में authorizeCalendar चलाकर दोबारा Deploy करो, या Sheet के "Festivals" टैब में तारीख़ और नाम खुद लिख दो।</p>' : ''}
-        <div class="stock-summary" style="margin-top:10px;">
-          <div class="stock-stat"><div class="label">कुल कैश आया</div><div class="value">${money(t.cash)}</div></div>
-          <div class="stock-stat"><div class="label">कुल ऑनलाइन आया</div><div class="value">${money(t.online || 0)}</div></div>
-          <div class="stock-stat"><div class="label">कुल सामान खर्च</div><div class="value">${money(t.expense)}</div></div>
-          <div class="stock-stat"><div class="label">कुल आमदनी (कैश + ऑनलाइन)</div><div class="value">${money((t.cash || 0) + (t.online || 0))}</div></div>
-          <div class="stock-stat"><div class="label">इसमें कैश से लाया सामान</div><div class="value">${money((t.expense || 0) - (t.onlineExp || 0))}</div></div>
-          <div class="stock-stat"><div class="label">इसमें ऑनलाइन मँगाया सामान</div><div class="value">${money(t.onlineExp || 0)}</div></div>
-          <div class="stock-stat earn ${negTotal ? 'neg' : ''}"><div class="label">💰 कुल बचा पैसा (कैश − कैश वाला खर्च, रोज़ का जोड़कर)</div><div class="value">${negTotal ? '−' : ''}${money(Math.abs(t.leftover))}</div></div>
-        </div>
-        <div class="sub-title">📅 रोज़ का बचा पैसा</div>
-        <div class="table-scroll"><table class="rtable">
-          <thead><tr><th>तारीख</th><th class="num">कैश</th><th class="num">ऑनलाइन</th><th class="num">खर्च</th><th class="num">बचा</th></tr></thead>
-          <tbody>${dayRows || '<tr><td colspan="5" class="muted">इस रेंज में कोई कैश/खर्च नहीं मिला।</td></tr>'}</tbody>
-          <tfoot><tr class="total-row"><td>कुल</td><td class="num">${money(t.cash)}</td><td class="num">${money(t.online || 0)}</td><td class="num">${money(t.expense)}</td><td class="num">${negTotal ? '−' : ''}${money(Math.abs(t.leftover))}</td></tr></tfoot>
-        </table></div>
-      </div>
-      ${itemCards}
-      <div class="card">
-        <h2>📦 मोमोज़ स्टॉक — कुल</h2>
-        <div class="table-scroll"><table class="rtable">
-          <thead><tr><th>आइटम</th><th class="num">कुल बने</th><th class="num">कुल बिके</th><th class="num">कुल कमाई</th></tr></thead>
-          <tbody>${stockRows || '<tr><td colspan="4" class="muted">इस रेंज में कोई स्टॉक एंट्री नहीं।</td></tr>'}</tbody>
-          <tfoot><tr class="total-row"><td>कुल</td><td class="num">${qtyStr(st.totals.made)}</td><td class="num">${qtyStr(st.totals.sold)}</td><td class="num">${money(st.totals.earn)}</td></tr></tfoot>
-        </table></div>
-        ${st.totals.fried ? '<p class="whatsapp-hint" style="font-weight:700;">🍳 फ्राइड: ' + qtyStr(st.totals.fried) + ' प्लेट · एक्स्ट्रा कमाई ' + money(st.totals.friedEarn) + '</p>' : ''}
-        ${st.totals.waste ? '<p class="whatsapp-hint" style="font-weight:700;">🗑 खराब / खाया कुल: ' + qtyStr(st.totals.waste) + '</p>' : ''}
-        ${(st.creamy && st.creamy.plates > 0) ? '<p class="whatsapp-hint" style="font-weight:700;">🥣 क्रीमी: ' + qtyStr(st.creamy.plates) + ' प्लेट · कमाई ' + money(st.creamy.earn) + ' · अलग सामान लागत ' + money(st.creamy.cost) + ' · बचत ' + money(st.creamy.earn - st.creamy.cost) + '</p>' : ''}
-      </div>
-      <div class="card" id="salesDaysCard"></div>
-      <div class="card">
-        <button class="whatsapp-btn" id="whatsappRangeBtn" style="margin-top:0;">📲 WhatsApp पर यह कुल हिसाब भेजें</button>
-        <p class="whatsapp-hint">बचा पैसा, हर आइटम का कुल और स्टॉक कमाई का पूरा संदेश बनेगा।</p>
-      </div>`;
-
-    document.getElementById("whatsappRangeBtn").addEventListener("click", sendRangeWhatsApp);
-    renderSalesDays();
+  // ---------- तारीख़वार ----------
+  function balHtml(income, expense, label) {
+    const inc = Number(income) || 0;
+    const left = inc - (Number(expense) || 0);
+    return '<div class="bal ' + (left < 0 ? 'neg' : 'pos') + '">' +
+      '<div class="ln"><span>कुल आया (कैश + ऑनलाइन)</span><b>' + money(inc) + '</b></div>' +
+      '<div class="ln res"><span>' + label + '</span><b>' + (left < 0 ? '−' : '') + money(Math.abs(left)) + '</b></div></div>';
+  }
+  function splitHtml(exp, onl) {
+    const o = Number(onl) || 0;
+    return '<small class="s-cash">कैश से ' + money((Number(exp) || 0) - o) + '</small>' +
+           (o ? '<small class="s-onl">ऑनलाइन ' + money(o) + '</small>' : '');
+  }
+  function trio(cash, online, expense, onlExp) {
+    return '<div class="trio">' +
+      '<div class="k cash"><label>कैश</label><b>' + money(cash) + '</b></div>' +
+      '<div class="k online"><label>ऑनलाइन</label><b>' + money(online) + '</b></div>' +
+      '<div class="k exp"><label>खर्च</label><b>' + money(expense) + '</b>' + splitHtml(expense, onlExp) + '</div></div>';
   }
 
-  // 🏆 किस दिन कितने मोमोज़ बिके — सबसे अच्छी बिक्री वाला दिन ऊपर दिखेगा
-  let salesSort = "date";
-  function renderSalesDays() {
-    const box = document.getElementById("salesDaysCard");
-    if (!box || !lastRange) return;
-    const days = ((lastRange.stock && lastRange.stock.days) || []).slice();
+  function renderDays() {
+    const sum = $("sumBox"), list = $("dayList");
+    if (!data) { sum.innerHTML = ""; list.innerHTML = ""; return; }
+    const t = data.totals || {};
+    const fest = data.festivals || {};
+    const days = (data.days || []).slice().sort((a, b) => newestFirst ? (a.date < b.date ? 1 : -1) : (a.date < b.date ? -1 : 1));
+
     if (!days.length) {
-      box.innerHTML = `<h2>🏆 किस दिन कितनी बिक्री</h2><p class="muted" style="margin:8px 0 0;">इस रेंज में कोई स्टॉक एंट्री नहीं।</p>`;
+      sum.innerHTML = "";
+      list.innerHTML = '<div class="empty">इन तारीख़ों में कोई एंट्री नहीं मिली।</div>';
       return;
     }
-    const maxSold = Math.max.apply(null, days.map(d => d.sold));
-    const totalSold = days.reduce((s, d) => s + d.sold, 0);
-    const avg = totalSold / days.length;
-    const best = days.filter(d => d.sold === maxSold);
-    const bestFest = best.map(d => festOf(d.date)).filter(Boolean).join(" , ");
-    if (salesSort === "best") days.sort((a, b) => b.sold - a.sold);
-    else days.sort((a, b) => a.date < b.date ? -1 : 1);
 
-    const rows = days.map(d => {
-      const isBest = maxSold > 0 && d.sold === maxSold;
-      const above = !isBest && d.sold > avg * 1.2;
-      const pct = maxSold > 0 ? Math.max(Math.round(d.sold / maxSold * 100), 0) : 0;
-      const items = (d.items || []).map(x => esc(x.name) + " " + qtyStr(x.sold)).join(" · ");
-      return `<div class="sale-row ${isBest ? 'best' : ''}">
-        <div class="sale-top"><span>${isBest ? '🏆 ' : (above ? '🔥 ' : '')}${esc(fmtDate(d.date))}</span>
-          <span>${qtyStr(d.sold)} बिके · ${money(d.earn)}</span></div>
-        ${festOf(d.date) ? '<div class="sale-fest">🎉 ' + esc(festOf(d.date)) + '</div>' : ''}
-        <div class="sale-bar"><i style="width:${pct}%"></i></div>
-        <div class="sale-items">${items}</div>
-      </div>`;
+    sum.innerHTML = '<div class="card sum"><div class="ch"><span class="ttl">कुल</span><span class="sub">' + days.length + ' दिन</span></div>' +
+      trio(t.cash, t.online, t.expense, t.onlineExp) +
+      balHtml((Number(t.cash) || 0) + (Number(t.online) || 0), t.expense, 'कुल बचा (सामान लाने के बाद)') + '</div>';
+
+    const secList = getSections();
+    const SEC = {};
+    secList.forEach(x => { SEC[x[0]] = x[1]; });
+    const byDate = {};
+    secList.map(x => x[0]).forEach(sec => {
+      ((data.items && data.items[sec]) || []).forEach(it => {
+        (it.days || []).forEach(x => {
+          (byDate[x.date] = byDate[x.date] || []).push({ sec: SEC[sec], name: it.name, unit: it.unit || "", qty: x.qty, rate: x.rate, amount: x.amount, online: !!x.online });
+        });
+      });
+    });
+
+    list.innerHTML = days.map(d => {
+      const f = fmtDay(d.date);
+      const items = byDate[d.date] || [];
+      const lines = items.map(x => '<div class="det-line"><span>' + esc(x.name) +
+        '<span class="tag ' + (x.online ? 'onl' : 'cash') + '">' + (x.online ? 'ऑनलाइन' : 'कैश') + '</span>' +
+        '<div class="sec-name">' + esc(x.sec) + ' · ' + qtyStr(x.qty) + ' ' + esc(x.unit) + ' × ' + money(x.rate) + '</div></span>' +
+        '<b>' + money(x.amount) + '</b></div>').join("");
+      return '<article class="card day">' +
+        '<div class="ch"><div class="dd"><b>' + esc(f.main) + '</b><span class="wd">' + esc(f.sub) + '</span></div>' +
+        (fest[d.date] ? '<div class="fest">🎉 ' + esc(fest[d.date]) + '</div>' : '') + '</div>' +
+        trio(d.cash, d.online, d.expense, d.onlineExp) +
+        balHtml((Number(d.cash) || 0) + (Number(d.online) || 0), d.expense, 'सामान लाने के बाद बचा') +
+        (items.length ? '<button class="more" aria-expanded="false" data-n="' + items.length + '">सामान देखें (' + items.length + ') ▾</button><div class="det">' + lines + '</div>' : '') +
+        '</article>';
     }).join("");
-
-    box.innerHTML = `
-      <h2>🏆 किस दिन कितनी बिक्री</h2>
-      <p class="hint">कुल बिके मोमोज़ के हिसाब से। 🏆 = सबसे अच्छा दिन, 🔥 = औसत से काफ़ी ऊपर।</p>
-      <div class="best-box">
-        <div class="small">सबसे ज़्यादा बिक्री वाला दिन</div>
-        <div class="big">${best.map(d => esc(fmtDateFull(d.date))).join(" , ")}</div>
-        ${bestFest ? '<div class="small" style="color:var(--clay);font-weight:700;">🎉 ' + esc(bestFest) + '</div>' : ''}
-        <div class="small">${qtyStr(maxSold)} मोमोज़ बिके · ${money(best[0].earn)} कमाई${best.length > 1 ? ' (बराबर बिक्री वाले दिन)' : ''}</div>
-        <div class="small" style="margin-top:4px;">रोज़ का औसत: ${qtyStr(avg)} बिके</div>
-      </div>
-      <div class="chip-row" style="margin-bottom:6px;">
-        <button class="chip ${salesSort === 'date' ? 'on' : ''}" data-sales="date">तारीख के हिसाब से</button>
-        <button class="chip ${salesSort === 'best' ? 'on' : ''}" data-sales="best">ज़्यादा बिक्री पहले</button>
-      </div>
-      ${rows}`;
-    box.querySelectorAll("[data-sales]").forEach(b => b.addEventListener("click", () => {
-      salesSort = b.getAttribute("data-sales");
-      renderSalesDays();
-    }));
   }
 
-  function sendRangeWhatsApp() {
-    const r = lastRange;
-    if (!r) return;
-    const t = r.totals;
-    const sgn = v => (v < 0 ? "−" : "") + money(Math.abs(v));
-    const L = [];
-    L.push("📋 *Crave Kitchen — कुल हिसाब*");
-    L.push("📅 *" + fmtDateFull(r.from) + " से " + fmtDateFull(r.to) + "*");
-    L.push("");
-    L.push("💰 *कैश और बचा पैसा*");
-    L.push("• कुल कैश आया: " + money(t.cash));
-    L.push("• कुल ऑनलाइन आया: " + money(t.online || 0));
-    L.push("• *कुल आमदनी (कैश + ऑनलाइन): " + money((t.cash || 0) + (t.online || 0)) + "*");
-    L.push("• कुल सामान खर्च: " + money(t.expense));
-    L.push("• इसमें कैश से लाया सामान: " + money((t.expense || 0) - (t.onlineExp || 0)));
-    L.push("• इसमें ऑनलाइन मँगाया सामान: " + money(t.onlineExp || 0));
-    L.push("• *कुल बचा पैसा: " + sgn(t.leftover) + "*");
-    L.push("");
-    L.push("📅 *रोज़ का बचा पैसा*");
-    if (!(r.days || []).length) L.push("• कोई एंट्री नहीं");
-    (r.days || []).forEach(d => {
-      L.push("• " + fmtDate(d.date) + ": कैश " + money(d.cash) + " − खर्च " + money(d.cashExp != null ? d.cashExp : d.expense) + " = *" + sgn(d.leftover) + "*" + (d.online ? " | ऑनलाइन " + money(d.online) : "") + (d.onlineExp ? " | ऑनलाइन सामान " + money(d.onlineExp) : "") + (festOf(d.date) ? " 🎉 " + festOf(d.date) : ""));
-    });
-
-    SECTIONS.forEach(s => {
-      const arr = (r.items && r.items[s.key]) || [];
-      if (!arr.length) return;   // खाली कैटेगरी मैसेज में नहीं जाएगी
-      L.push("");
-      L.push("📦 *" + s.title + " (कुल)*");
-      arr.forEach(it => {
-        L.push("• " + it.name + ": " + qtyStr(it.qty) + " " + (it.unit || "") + " = " + money(it.amount));
-      });
-      L.push("• *कुल: " + money(t[s.key]) + "*");
-    });
-
-    const st = r.stock || { items: [], totals: { made: 0, sold: 0, earn: 0 } };
-    L.push("");
-    L.push("🥟 *मोमोज़ स्टॉक (कुल)*");
-    if (!(st.items || []).length) L.push("• कोई एंट्री नहीं");
-    (st.items || []).forEach(it => {
-      L.push("• " + it.name + ": बने " + qtyStr(it.made) + ", बिके " + qtyStr(it.sold) + ", कमाई " + money(it.earn));
-    });
-    L.push("• *कुल बने " + qtyStr(st.totals.made) + " | बिके " + qtyStr(st.totals.sold) + " | 💰 कमाई " + money(st.totals.earn) + "*");
-    if (st.totals.waste) L.push("• 🗑 खराब / खाया: " + qtyStr(st.totals.waste));
-    if (st.totals.fried) L.push("• 🍳 फ्राइड: " + qtyStr(st.totals.fried) + " प्लेट, एक्स्ट्रा कमाई " + money(st.totals.friedEarn));
-    const sdays = st.days || [];
-    if (sdays.length) {
-      const mx = Math.max.apply(null, sdays.map(d => d.sold));
-      L.push("");
-      L.push("🏆 *किस दिन कितनी बिक्री*");
-      sdays.forEach(d => {
-        L.push("• " + fmtDate(d.date) + ": " + qtyStr(d.sold) + " बिके, " + money(d.earn) + (mx > 0 && d.sold === mx ? " 🏆" : "") + (festOf(d.date) ? " 🎉 " + festOf(d.date) : ""));
-      });
-      const bd = sdays.filter(d => d.sold === mx).map(d => fmtDateFull(d.date)).join(", ");
-      L.push("• *सबसे अच्छा दिन: " + bd + " (" + qtyStr(mx) + " बिके)*");
-    }
-    L.push("");
-    L.push("✅ हिसाब Crave Kitchen WebApp से बनाया गया है।");
-
-    window.open("https://wa.me/?text=" + encodeURIComponent(L.join("\n")), "_blank");
+  // ---------- कुल सामान ----------
+  function renderItems() {
+    const box = $("items");
+    if (!data || !data.items) { box.innerHTML = '<div class="empty">रिकॉर्ड नहीं मिला।</div>'; return; }
+    const SEC = getSections();
+    let any = false;
+    const blocks = SEC.map(sc => {
+      const arr = (data.items[sc[0]] || []);
+      if (!arr.length) return "";
+      any = true;
+      let secTotal = 0;
+      const rows = arr.map(it => {
+        secTotal += Number(it.amount) || 0;
+        let cq = 0, oq = 0, ca = 0, oa = 0;
+        (it.days || []).forEach(x => {
+          if (x.online) { oq += Number(x.qty) || 0; oa += Number(x.amount) || 0; }
+          else { cq += Number(x.qty) || 0; ca += Number(x.amount) || 0; }
+        });
+        const unit = esc(it.unit || "");
+        // कुछ हिस्सा ऑनलाइन आया हो तभी कैश / ऑनलाइन अलग-अलग लाइन में दिखाओ
+        const split = (oq > 0 || oa > 0)
+          ? '<div class="itm-split">' +
+              '<div class="sp c"><span class="tg">कैश</span><span class="q">' + qtyStr(cq) + ' ' + unit + '</span><span class="a">' + money(ca) + '</span></div>' +
+              '<div class="sp o"><span class="tg">ऑनलाइन</span><span class="q">' + qtyStr(oq) + ' ' + unit + '</span><span class="a">' + money(oa) + '</span></div>' +
+            '</div>'
+          : '';
+        // कब-कब आया: हर तारीख़ की मात्रा, रेट और रकम (कैश / ऑनलाइन के निशान के साथ)
+        const dl = (it.days || []).slice().sort((x, y) => x.date < y.date ? -1 : (x.date > y.date ? 1 : 0));
+        const whenRows = dl.map(x => {
+          const f = fmtDay(x.date);
+          return '<div class="wl-row"><span class="wd2">' + esc(f.main) + ' (' + esc(f.sub) + ')' +
+            '<span class="tag ' + (x.online ? 'onl' : 'cash') + '">' + (x.online ? 'ऑनलाइन' : 'कैश') + '</span>' +
+            '<small>' + qtyStr(x.qty) + ' ' + unit + ' × ' + money(x.rate) + '</small></span>' +
+            '<b>' + money(x.amount) + '</b></div>';
+        }).join("");
+        const whenHtml = dl.length
+          ? '<button class="wbtn" data-n="' + dl.length + '" aria-expanded="false">कब-कब आया (' + dl.length + ' बार) ▾</button><div class="wl">' + whenRows + '</div>'
+          : '';
+        return '<div class="itm"><div class="itm-top"><span class="nm">' + esc(it.name) + '</span><span class="am">' + money(it.amount) + '</span></div>' +
+          '<div class="itm-qty">कुल ' + qtyStr(it.qty) + ' ' + unit + '</div>' + split + whenHtml + '</div>';
+      }).join("");
+      return '<div class="card"><div class="it-head"><span>' + sc[1] + '</span><b>' + money(secTotal) + '</b></div>' +
+        rows + '</div>';
+    }).join("");
+    box.innerHTML = any ? blocks : '<div class="empty">इन तारीख़ों में कोई सामान नहीं मिला।</div>';
   }
 
-  // ===================================================================
-  // 🤝 जेब से पैसा — Ashu, Avnish आदि ने अपनी जेब से कितना लगाया / कितना वापस निकाला
-  // बाकी = लगाया − निकाला, और ये हर महीने आगे जुड़ता (carry) रहता है
-  // ===================================================================
-  const PEOPLE = ["Ashu", "Avnish"];
-  const MONTHS_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
-  let pmData = [];
-  let pmMonth = todayStr().slice(0, 7);
-  document.getElementById("pmDate").value = todayStr();
+  function render() { renderDays(); renderItems(); }
 
+  // ---------- जेब से पैसा ----------
   function monthShift(m, delta) {
     const p = m.split("-");
     const d = new Date(Number(p[0]), Number(p[1]) - 1 + delta, 1);
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
   }
   function monthLabel(m) { const p = m.split("-"); return MONTHS_HI[Number(p[1]) - 1] + " " + p[0]; }
-  function pmPeople() {
-    const set = PEOPLE.slice();
-    pmData.forEach(e => { if (e.person && set.indexOf(e.person) === -1) set.push(e.person); });
-    return set;
-  }
-  function fillPeople() {
-    const sel = document.getElementById("pmPerson");
-    const cur = sel.value;
-    sel.innerHTML = pmPeople().map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join("");
-    if (cur) sel.value = cur;
-  }
-  fillPeople();
 
-  async function loadPartner() {
-    const view = document.getElementById("pmView");
+  async function loadPm() {
     try {
-      const r = await jsonp({ action: "getPartnerMoney" });
-      if (!r || r.error || !r.entries) throw new Error(r && r.error ? r.error : "बैकएंड में नया Code.gs डालकर दोबारा Deploy करो");
-      pmData = r.entries;
-      fillPeople();
-      renderPartner();
+      const x = await readAct({ action: "getPartnerMoney" });
+      if (!x || x.error || !x.entries) throw new Error(x && x.error ? x.error : "बैकएंड में नया Code.gs डालकर दोबारा Deploy करो");
+      pmData = x.entries;
+      renderPm();
     } catch (e) {
-      view.innerHTML = `<div class="card"><p class="warn">⚠ ${esc(e.message)}</p><button class="secondary" id="pmRetry">फिर कोशिश करें</button></div>`;
-      document.getElementById("pmRetry").addEventListener("click", loadPartner);
+      $("pm").innerHTML = '<div class="empty" style="color:var(--warn)">⚠ ' + esc(e.message) + '</div>';
     }
   }
 
-  function renderPartner() {
-    const first = pmMonth + "-01";
-    const next = monthShift(pmMonth, 1) + "-01";
+  function renderPm() {
+    if (!pmData) return;
+    const first = pmMonth + "-01", next = monthShift(pmMonth, 1) + "-01";
     const sgn = v => (v < 0 ? "−" : "") + money(Math.abs(v));
+    const people = [];
+    pmData.forEach(e => { if (e.person && people.indexOf(e.person) === -1) people.push(e.person); });
     let totalClosing = 0;
 
-    const cards = pmPeople().map(n => {
+    const cards = people.map(n => {
       let open = 0, put = 0, out = 0;
       pmData.forEach(e => {
         if (e.person !== n) return;
@@ -1740,104 +459,89 @@
       });
       const closing = open + put - out;
       totalClosing += closing;
-      return `<div class="p-card">
-        <div class="p-name">${esc(n)}</div>
-        <div class="p-line"><span>पिछले महीनों से बाकी (आगे आया)</span><b>${sgn(open)}</b></div>
-        <div class="p-line"><span>इस महीने लगाया</span><b>+ ${money(put)}</b></div>
-        <div class="p-line"><span>इस महीने वापस लिया</span><b>− ${money(out)}</b></div>
-        <div class="p-line total ${closing < 0 ? 'neg' : ''}"><span>${closing < 0 ? 'ज़्यादा निकाल लिया' : 'अभी बाकी (आगे जुड़ेगा)'}</span><b>${sgn(closing)}</b></div>
-      </div>`;
+      return '<div class="card"><div class="p-name">' + esc(n) + '</div>' +
+        '<div class="p-line"><span>पिछले महीनों से बाकी (आगे आया)</span><b>' + sgn(open) + '</b></div>' +
+        '<div class="p-line"><span>इस महीने लगाया</span><b>+ ' + money(put) + '</b></div>' +
+        '<div class="p-line"><span>इस महीने वापस लिया</span><b>− ' + money(out) + '</b></div>' +
+        '<div class="p-line total ' + (closing < 0 ? 'neg' : '') + '"><span>' + (closing < 0 ? 'ज़्यादा निकाल लिया' : 'अभी बाकी (आगे जुड़ेगा)') + '</span><b>' + sgn(closing) + '</b></div></div>';
     }).join("");
 
     const list = pmData.filter(e => e.date >= first && e.date < next).slice().sort((a, b) => a.date < b.date ? 1 : -1);
-    const entries = list.map(e => `<div class="pm-entry">
-        <div><b>${esc(e.person)}</b> — ${e.type === "out" ? "वापस लिया" : "लगाया"}
-          <small>${esc(fmtDate(e.date))}${e.note ? " · " + esc(e.note) : ""}</small></div>
-        <div style="display:flex;align-items:center;gap:6px;">
-          <span class="amt ${e.type}">${e.type === "out" ? "− " : "+ "}${money(e.amount)}</span>
-          <button class="icon-btn danger" data-pmdel="${esc(e.id)}" title="हटाएं">🗑</button>
-        </div>
-      </div>`).join("");
+    const entries = list.map(e => {
+      const f = fmtDay(e.date);
+      return '<div class="pm-entry"><div><b>' + esc(e.person) + '</b> — ' + (e.type === "out" ? "वापस लिया" : "लगाया") +
+        '<small>' + esc(f.main) + ' (' + esc(f.sub) + ')' + (e.note ? ' · ' + esc(e.note) : '') + '</small></div>' +
+        '<span class="amt ' + e.type + '">' + (e.type === "out" ? "− " : "+ ") + money(e.amount) + '</span></div>';
+    }).join("");
 
-    document.getElementById("pmView").innerHTML = `
-      <div class="card">
-        <div class="pm-nav">
-          <button class="secondary" data-pm="prev">◀</button>
-          <div class="mname">${esc(monthLabel(pmMonth))}</div>
-          <button class="secondary" data-pm="next">▶</button>
-        </div>
-        <div class="pm-sum">
-          <div class="small">इस महीने के अंत तक कुल बाकी (सबका)</div>
-          <div class="big">${sgn(totalClosing)}</div>
-        </div>
-        ${cards}
-        <div class="sub-title">📋 इस महीने की एंट्री</div>
-        ${entries || '<p class="muted" style="margin:6px 0 0;">इस महीने कोई एंट्री नहीं।</p>'}
-      </div>`;
+    $("pm").innerHTML =
+      '<div class="pm-nav"><button class="navbtn" data-pm="prev" aria-label="पिछला महीना">◀</button>' +
+      '<div class="mname">' + esc(monthLabel(pmMonth)) + '</div>' +
+      '<button class="navbtn" data-pm="next" aria-label="अगला महीना">▶</button></div>' +
+      '<div class="pm-sum"><div class="small">इस महीने के अंत तक कुल बाकी (सबका)</div><div class="big">' + sgn(totalClosing) + '</div></div>' +
+      (cards || '<div class="empty">अभी तक कोई एंट्री नहीं।</div>') +
+      '<div class="pm-sub">📋 इस महीने की एंट्री</div>' +
+      '<div class="card">' + (entries || '<div style="padding:6px 0;color:var(--soft);font-size:14px;">इस महीने कोई एंट्री नहीं।</div>') + '</div>';
   }
 
-  document.getElementById("pmView").addEventListener("click", async (ev) => {
-    const nav = ev.target.closest("[data-pm]");
-    if (nav) {
-      pmMonth = monthShift(pmMonth, nav.getAttribute("data-pm") === "next" ? 1 : -1);
-      renderPartner();
+  // ---------- बटन / टैब ----------
+  $("chips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    const k = b.dataset.r;
+    if (k === "custom") {
+      const c = $("custom");
+      c.hidden = !c.hidden;
+      markChip(c.hidden ? "" : "custom");
       return;
     }
-    const del = ev.target.closest("[data-pmdel]");
-    if (del) {
-      if (!confirm("ये एंट्री हटा दें?")) return;
-      try { await call("deletePartnerEntry", { payload: { id: del.getAttribute("data-pmdel") } }); }
-      catch (e) { alert("हट नहीं पाया: " + e.message); }
-      loadPartner();
-    }
+    $("custom").hidden = true;
+    setRange(k); markChip(k); load();
+  });
+  ["from", "to"].forEach(id => $(id).addEventListener("change", () => { markChip("custom"); load(); }));
+
+  $("sortNew").addEventListener("click", () => { newestFirst = true; $("sortNew").classList.add("on"); $("sortOld").classList.remove("on"); renderDays(); });
+  $("sortOld").addEventListener("click", () => { newestFirst = false; $("sortOld").classList.add("on"); $("sortNew").classList.remove("on"); renderDays(); });
+
+  $("dayList").addEventListener("click", e => {
+    const b = e.target.closest(".more"); if (!b) return;
+    const card = b.closest(".day");
+    const open = card.classList.toggle("open");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.textContent = open ? "सामान छुपाओ ▴" : "सामान देखें (" + b.dataset.n + ") ▾";
   });
 
-  document.getElementById("pmSave").addEventListener("click", async () => {
-    const st = document.getElementById("pmStatus");
-    const date = document.getElementById("pmDate").value;
-    const person = document.getElementById("pmNew").value.trim() || document.getElementById("pmPerson").value;
-    const type = document.getElementById("pmType").value;
-    const amount = parseFloat(document.getElementById("pmAmount").value) || 0;
-    const note = document.getElementById("pmNote").value.trim();
-    st.classList.remove("err");
-    if (!date) { st.textContent = "⚠ तारीख़ चुनो"; st.classList.add("err"); return; }
-    if (!person) { st.textContent = "⚠ नाम चुनो या लिखो"; st.classList.add("err"); return; }
-    if (amount <= 0) { st.textContent = "⚠ रकम डालो"; st.classList.add("err"); return; }
-    st.textContent = "सेव हो रहा है…";
-    try {
-      await call("addPartnerEntry", { payload: { date, person, type, amount, note } });
-      document.getElementById("pmAmount").value = "";
-      document.getElementById("pmNote").value = "";
-      document.getElementById("pmNew").value = "";
-      st.textContent = "✓ सेव हो गया";
-      pmMonth = date.slice(0, 7);
-      loadPartner();
-    } catch (e) { st.textContent = "⚠ " + e.message; st.classList.add("err"); }
+  $("items").addEventListener("click", e => {
+    const b = e.target.closest(".wbtn"); if (!b) return;
+    const box = b.closest(".itm");
+    const open = box.classList.toggle("open");
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    b.textContent = open ? "तारीख़ें छुपाओ ▴" : "कब-कब आया (" + b.dataset.n + " बार) ▾";
   });
 
-  // PWA install: Android Chrome will show the Install button when the app
-  // is served from HTTPS with the manifest + service worker files.
-  let deferredInstallPrompt = null;
-  window.addEventListener("beforeinstallprompt", (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const b = document.getElementById("installBtn");
-    if (b) b.style.display = "block";
+  $("pm").addEventListener("click", e => {
+    const b = e.target.closest("[data-pm]"); if (!b) return;
+    pmMonth = monthShift(pmMonth, b.getAttribute("data-pm") === "next" ? 1 : -1);
+    renderPm();
   });
-  const installBtn = document.getElementById("installBtn");
-  if (installBtn) {
-    installBtn.addEventListener("click", async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      installBtn.style.display = "none";
-    });
-  }
-  if ("serviceWorker" in navigator && location.protocol === "https:") {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-  }
 
+  $("bottom").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    document.querySelectorAll("#bottom button").forEach(x => x.classList.toggle("on", x === b));
+    document.querySelectorAll(".view").forEach(v => v.classList.toggle("on", v.id === b.dataset.t));
+    $("sticky").classList.toggle("nofilter", b.dataset.t === "vPm");
+    window.scrollTo(0, 0);
+  });
+
+  $("refresh").addEventListener("click", async () => {
+    const r = $("refresh");
+    r.classList.add("spin");
+    await Promise.all([load(), loadPm()]);
+    r.classList.remove("spin");
+  });
+
+  setRange("month");
+  load();
+  loadPm();
 </script>
 </body>
 </html>
