@@ -219,7 +219,7 @@
   .table-scroll { overflow:visible; margin:0; }
   table.items-table { min-width:0 !important; width:100%; }
   .items-table, .items-table thead, .items-table tbody, .items-table tfoot { display:block; }
-  .items-table thead tr, .items-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) 82px 82px; column-gap:6px; row-gap:4px; align-items:center; }
+  .items-table thead tr, .items-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) 80px 80px; column-gap:6px; row-gap:4px; align-items:center; }
   .items-table thead th { display:none; border:none; padding:0 0 4px; }
   .items-table thead th:nth-child(1) { display:block; grid-column:1; }
   .items-table thead th:nth-child(2) { display:block; grid-column:2; text-align:center; font-size:11px; }
@@ -238,9 +238,12 @@
   .items-table tr.rates-open td.o-r { display:block; grid-column:3; grid-row:3; }
   .items-table td.c-r::before, .items-table td.o-r::before { content:attr(data-label); display:block; font-size:10.5px; color:var(--ink-soft); margin-bottom:2px; text-align:center; }
   .items-table input[type="number"] { width:100%; min-height:46px; text-align:center; font-weight:700; font-size:17px; padding:6px 2px; }
-  .items-table td.name-cell .sub { display:flex; flex-wrap:wrap; align-items:center; gap:4px; margin-top:3px; font-size:11.5px; }
-  .items-table .mv-btn { margin-left:0; padding:0 7px; font-size:13px; }
-  .items-table .ed-mini { margin-left:7px; height:22px; vertical-align:middle; }
+  .items-table td.name-cell { display:grid; grid-template-columns:minmax(0,1fr) 28px; column-gap:4px; row-gap:3px; align-items:center; }
+  .items-table td.name-cell .sub { grid-column:1; grid-row:2; display:flex; align-items:center; gap:4px; font-size:11.5px; min-width:0; }
+  .items-table td.name-cell .sub .u { flex:none; min-width:36px; max-width:56px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .items-table td.name-cell .acts { grid-column:2; grid-row:1 / span 2; display:flex; flex-direction:column; justify-content:center; gap:3px; }
+  .items-table .acts .mv-btn { width:28px; height:25px; margin:0; padding:0; display:flex; align-items:center; justify-content:center; border-radius:14px; font-size:14px; line-height:1; }
+  .items-table .rt-btn { flex:none; min-width:44px; text-align:center; padding:0 7px; }
   .rt-btn { min-height:0 !important; height:24px; padding:0 9px; font-size:11.5px; font-weight:700; border:1px solid var(--line); border-radius:12px;
     background:var(--paper); color:var(--ink-soft); cursor:pointer; }
   .rt-btn.need { border-color:var(--clay); color:var(--clay); background:var(--clay-soft); }
@@ -753,7 +756,7 @@
     let rows = items.map(it => {
       const exC = existingC[it.id], exO = existingO[it.id];
       return `<tr data-id="${it.id}" data-unit="${esc(it.unit)}">
-        <td class="name-cell">${esc(it.name)}<button type="button" class="mv-btn ed-mini" data-edit="${it.id}" data-kind="item" data-name="${esc(it.name)}" data-unit="${esc(it.unit)}" title="नाम / यूनिट सुधारो" aria-label="${esc(it.name)} का नाम सुधारो">✏️</button><div class="muted sub">${esc(it.unit)}<button type="button" class="rt-btn" data-rt="1" title="रेट बदलो">₹ रेट</button><button type="button" class="mv-btn" data-move="${it.id}" data-name="${esc(it.name)}" title="कैटेगरी बदलो" aria-label="${esc(it.name)} की कैटेगरी बदलो">📂</button></div></td>
+        <td class="name-cell">${esc(it.name)}<div class="muted sub"><span class="u">${esc(it.unit)}</span><button type="button" class="rt-btn" data-rt="1" title="रेट बदलो">₹ रेट</button></div><div class="acts"><button type="button" class="mv-btn" data-edit="${it.id}" data-kind="item" data-name="${esc(it.name)}" data-unit="${esc(it.unit)}" title="नाम / यूनिट सुधारो" aria-label="${esc(it.name)} का नाम सुधारो">✏️</button><button type="button" class="mv-btn" data-move="${it.id}" data-name="${esc(it.name)}" title="कैटेगरी बदलो" aria-label="${esc(it.name)} की कैटेगरी बदलो">📂</button></div></td>
         <td class="c-q">${inp("qty-input", exC ? exC.quantity : "", it.name + " कैश मात्रा")}</td>
         <td class="c-r" data-label="कैश ₹/यूनिट">${inp("rate-input", (exC && exC.rate) ? exC.rate : (it.rate || ""), it.name + " कैश रेट")}</td>
         <td class="o-q">${inp("oqty-input", exO ? exO.quantity : "", it.name + " ऑनलाइन मात्रा")}</td>
