@@ -108,14 +108,39 @@
   .sortrow { display:flex; gap:8px; margin:0 0 10px; }
   .sortrow .chip { flex:1; min-height:42px; padding:0 8px; }
 
-  /* सामान इस्तेमाल */
-  .itm { padding:12px 0; border-top:1px solid var(--line); }
-  .it-head + .itm { border-top:none; padding-top:6px; }
-  .itm-top { display:flex; justify-content:space-between; align-items:baseline; gap:12px; }
-  .itm-top .nm { font-weight:800; font-size:16px; min-width:0; word-break:break-word; }
-  .itm-top .am { font-weight:800; font-size:16px; color:var(--exp); font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .itm-qty { margin-top:1px; font-size:13.5px; color:var(--soft); font-weight:600; }
-  .itm-split { margin-top:8px; display:grid; gap:5px; }
+  /* सामान इस्तेमाल: खोज + कैटेगरी चिप, कैटेगरी और हर सामान दबाने पर खुले (कम स्क्रॉल) */
+  .isearch { position:relative; margin:0 0 8px; }
+  .isearch input { width:100%; min-height:48px; font-family:inherit; font-size:16px; font-weight:600; padding:10px 44px 10px 12px;
+    border:1.5px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); }
+  .isearch button { position:absolute; right:2px; top:2px; width:44px; height:44px; border:none; background:none; font-size:18px; color:var(--soft); display:none; }
+  .isearch.has button { display:block; }
+  .cat-chips { display:flex; gap:6px; overflow-x:auto; padding:2px 0 8px; scrollbar-width:none; }
+  .cat-chips::-webkit-scrollbar { display:none; }
+  .cat-chip { flex:none; min-height:38px; padding:0 13px; font-size:13px; font-weight:700; white-space:nowrap;
+    border:1px solid var(--line); border-radius:19px; background:var(--card); color:var(--soft); }
+  .cat-chip.on { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .cat-chip .n { margin-left:5px; font-weight:600; opacity:.75; }
+  .iinfo { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12.5px; color:var(--soft); margin:0 2px 8px; min-height:34px; }
+  .linkbtn { border:none; background:none; color:var(--online); font-weight:700; font-size:13px; padding:6px 4px; min-height:36px; }
+  .cat { padding:0; overflow:hidden; }
+  .cat-head { width:100%; display:flex; align-items:center; gap:8px; padding:12px; min-height:56px; border:none; background:var(--card); text-align:left; font-size:15px; font-weight:800; color:var(--ink); }
+  .cat-head .ct { flex:1; min-width:0; }
+  .cat-head .ct small { display:block; font-weight:500; font-size:11.5px; color:var(--soft); }
+  .cat-head b { color:var(--exp); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .chev { color:var(--soft); font-size:12px; transition:transform .15s; }
+  .cat.open > .cat-head .chev, .itm.open > .itm-row .chev { transform:rotate(180deg); }
+  .cat-body { display:none; border-top:1px solid var(--line); }
+  .cat.open .cat-body { display:block; }
+  .itm { border-top:1px solid var(--line); }
+  .cat-body .itm:first-child { border-top:none; }
+  .itm-row { width:100%; display:flex; align-items:center; gap:8px; padding:9px 12px; min-height:54px; border:none; background:transparent; text-align:left; color:var(--ink); }
+  .nmq { flex:1; min-width:0; }
+  .nmq .nm { display:block; font-size:15px; font-weight:700; word-break:break-word; }
+  .nmq .qt { display:block; font-size:12.5px; color:var(--soft); font-weight:500; }
+  .itm-row .am { font-weight:800; font-size:15px; color:var(--exp); white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .itm-det { display:none; padding:0 12px 12px; }
+  .itm.open .itm-det { display:block; }
+  .itm-split { display:grid; gap:5px; margin-bottom:4px; }
   .sp { display:grid; grid-template-columns:78px 1fr auto; gap:8px; align-items:center;
     background:var(--tint); border-radius:9px; padding:7px 10px; font-size:13.5px; }
   .sp .tg { font-size:11.5px; font-weight:800; text-align:center; padding:2px 0; border-radius:10px; background:var(--card); }
@@ -123,17 +148,13 @@
   .sp.o .tg { color:var(--online); border:1px solid var(--online); }
   .sp .q { font-weight:600; font-variant-numeric:tabular-nums; min-width:0; }
   .sp .a { font-weight:800; font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .wbtn { width:100%; min-height:42px; margin-top:8px; border:1px solid var(--line); border-radius:10px;
-    background:var(--bg); color:var(--online); font-size:13.5px; font-weight:700; }
-  .wl { display:none; margin-top:8px; padding:2px 10px; background:var(--tint); border-radius:10px; }
-  .itm.open .wl { display:block; }
+  .when-t { margin:10px 0 4px; font-size:12px; font-weight:700; color:var(--soft); }
+  .wlist { background:var(--tint); border-radius:10px; padding:2px 10px; }
   .wl-row { display:flex; justify-content:space-between; align-items:center; gap:8px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:13.5px; }
   .wl-row:last-child { border-bottom:none; }
   .wl-row .wd2 { font-weight:700; }
   .wl-row .wd2 small { display:block; font-weight:500; font-size:11.5px; color:var(--soft); }
   .wl-row b { font-variant-numeric:tabular-nums; white-space:nowrap; }
-  .it-head { display:flex; justify-content:space-between; gap:8px; font-weight:800; font-size:15px; margin-bottom:4px; }
-  .it-head b { color:var(--exp); font-variant-numeric:tabular-nums; }
 
   /* जेब से पैसा */
   .pm-nav { display:flex; align-items:center; gap:8px; margin-bottom:10px; }
@@ -207,6 +228,12 @@
   </section>
 
   <section class="view" id="vItems">
+    <div class="isearch" id="itemSearchWrap">
+      <input type="search" id="itemQ" placeholder="🔍 सामान खोजो (English या हिंदी)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <button type="button" id="itemQClear" aria-label="खोज साफ़ करो">✕</button>
+    </div>
+    <div class="cat-chips" id="itemChips"></div>
+    <div class="iinfo"><span id="itemInfo"></span><button type="button" class="linkbtn" id="allToggle"></button></div>
     <div id="items"></div>
   </section>
 
@@ -374,17 +401,98 @@
   }
 
   // ---------- कुल सामान ----------
+  // खोज: English में लिखो तो हिंदी नाम वाला सामान भी मिले (हिंदी नाम को रोमन में बदलकर मिलाया जाता है)
+  const D_CONS = {"क":"k","ख":"kh","ग":"g","घ":"gh","ङ":"n","च":"ch","छ":"chh","ज":"j","झ":"jh","ञ":"n","ट":"t","ठ":"th","ड":"d","ढ":"dh","ण":"n","त":"t","थ":"th","द":"d","ध":"dh","न":"n","प":"p","फ":"ph","ब":"b","भ":"bh","म":"m","य":"y","र":"r","ल":"l","ळ":"l","व":"v","श":"sh","ष":"sh","स":"s","ह":"h"};
+  const D_VOW = {"अ":"a","आ":"aa","इ":"i","ई":"ee","उ":"u","ऊ":"oo","ऋ":"ri","ए":"e","ऐ":"ai","ओ":"o","औ":"au","ऑ":"o"};
+  const D_MATRA = {"ा":"aa","ि":"i","ी":"ee","ु":"u","ू":"oo","े":"e","ै":"ai","ो":"o","ौ":"au","ृ":"ri","ॉ":"o"};
+  const isDev = c => !!c && /[\u0900-\u097F]/.test(c);
+  function translit(str) {
+    const ch = Array.from(String(str));
+    let out = "";
+    for (let i = 0; i < ch.length; i++) {
+      const c = ch[i];
+      if (D_CONS[c]) {
+        if (ch[i + 1] === "़") i++;
+        const nx = ch[i + 1];
+        if (D_MATRA[nx]) { out += D_CONS[c] + D_MATRA[nx]; i++; }
+        else if (nx === "्") { out += D_CONS[c]; i++; }
+        else out += D_CONS[c] + (isDev(nx) ? "a" : "");
+      }
+      else if (D_VOW[c]) out += D_VOW[c];
+      else if (c === "ं" || c === "ँ") out += "n";
+      else if (c === "ः") out += "h";
+      else if (isDev(c)) { }
+      else out += c;
+    }
+    return out;
+  }
+  function skel(s) {
+    return String(s).toLowerCase().replace(/[^a-z]/g, "")
+      .replace(/ph/g, "p").replace(/[cq]/g, "k").replace(/x/g, "ks").replace(/f/g, "p")
+      .replace(/[vw]/g, "b").replace(/z/g, "j").replace(/h/g, "").replace(/[aeiouy]/g, "")
+      .replace(/(.)\1+/g, "$1");
+  }
+  const ALIASES = [
+    ["पनीर", "paneer cheese"], ["गोभी", "gobhi cauliflower gobi"], ["पत्ता गोभी", "patta gobhi cabbage"],
+    ["प्याज", "pyaz pyaaz onion"], ["धनिया", "dhaniya coriander"], ["टमाटर", "tamatar tomato"],
+    ["गाजर", "gajar carrot"], ["अदरक", "adrak ginger"], ["हरी मिर्च", "hari mirch green chilli chili"],
+    ["लाल मिर्च", "lal mirch red chilli chili powder"], ["मिर्च", "mirch chilli chili"],
+    ["लहसन", "lahsun lasan garlic"], ["लहसुन", "lahsun lasan garlic"], ["पेट्रोल", "petrol fuel"],
+    ["मैदा", "maida flour"], ["सोयाबीन", "soyabean soya soybean"], ["अजीनोमोटो", "ajinomoto msg"],
+    ["चाट मसाला", "chaat masala chat"], ["मसाला", "masala spice"], ["नमक", "namak salt"],
+    ["तेल", "tel oil"], ["मेयोनीज़", "mayonnaise mayonaise mayo"], ["मेयोनीज", "mayonnaise mayo"], ["बटर", "butter"],
+    ["मक्खन", "makhan butter"], ["गैस", "gas cylinder"], ["आलू", "aloo potato"], ["नींबू", "nimbu lemon"],
+    ["मटर", "matar peas"], ["पुदीना", "pudina mint"], ["दही", "dahi curd"], ["चीनी", "cheeni chini sugar"],
+    ["चावल", "chawal rice"], ["दूध", "doodh dudh milk"], ["पानी", "paani pani water"], ["सॉस", "sauce sos"],
+    ["पैकेट", "packet pack"], ["प्लेट", "plate"], ["टिशू", "tissue paper"], ["कैरी", "carry bag"]
+  ];
+  function rowWords(name) {
+    let extra = "";
+    ALIASES.forEach(a => { if (name.indexOf(a[0]) !== -1) extra += " " + a[1]; });
+    return (name + " " + translit(name) + extra).toLowerCase().split(/\s+/).filter(Boolean).map(w => [w, skel(w)]);
+  }
+  function matchRow(words, q) {
+    const toks = q.toLowerCase().split(/\s+/).filter(Boolean);
+    return toks.every(tok => {
+      const ts = skel(tok);
+      return words.some(w => w[0].indexOf(tok) !== -1 || (ts.length >= 2 && w[1].indexOf(ts) === 0 && ts.length >= w[1].length - 2));
+    });
+  }
+
+  const ITEM_SHORT = { daily: "Vegetables", packing: "Packaging", momos: "Momo Ingr.", staff: "Staff", fuel: "Fuel", evening: "Evening", shopmaint: "Maintenance", other: "Other" };
+  let itemCat = "all";          // चुनी हुई कैटेगरी चिप
+  let itemQuery = "";           // खोज
+  const openCat = {};           // कौन सी कैटेगरी खुली है
+  const openItem = new Set();   // कौन सा सामान खुला है
+
   function renderItems() {
     const box = $("items");
-    if (!data || !data.items) { box.innerHTML = '<div class="empty">रिकॉर्ड नहीं मिला।</div>'; return; }
-    const SEC = getSections();
-    let any = false;
+    $("itemSearchWrap").classList.toggle("has", !!$("itemQ").value);
+    if (!data || !data.items) {
+      box.innerHTML = '<div class="empty">रिकॉर्ड नहीं मिला।</div>';
+      $("itemChips").innerHTML = ""; $("itemInfo").textContent = ""; $("allToggle").textContent = "";
+      return;
+    }
+    const SEC = getSections().filter(sc => (data.items[sc[0]] || []).length);
+    if (itemCat !== "all" && !SEC.some(sc => sc[0] === itemCat)) itemCat = "all";
+    const q = itemQuery.trim();
+
+    // कैटेगरी चिप: "सब" + जिन कैटेगरी में सामान है (गिनती के साथ)
+    const totalItems = SEC.reduce((a, sc) => a + data.items[sc[0]].length, 0);
+    $("itemChips").innerHTML = ['<button type="button" class="cat-chip ' + (itemCat === "all" ? "on" : "") + '" data-k="all">सब<span class="n">' + totalItems + '</span></button>']
+      .concat(SEC.map(sc => '<button type="button" class="cat-chip ' + (itemCat === sc[0] ? "on" : "") + '" data-k="' + esc(sc[0]) + '">' + esc(ITEM_SHORT[sc[0]] || sc[1]) + '<span class="n">' + data.items[sc[0]].length + '</span></button>')).join("");
+
+    let shown = 0, anyClosed = false;
     const blocks = SEC.map(sc => {
-      const arr = (data.items[sc[0]] || []);
-      if (!arr.length) return "";
-      any = true;
+      if (!q && itemCat !== "all" && itemCat !== sc[0]) return "";
+      const all = data.items[sc[0]] || [];
+      const list = q ? all.filter(it => matchRow(rowWords(String(it.name)), q)) : all;
+      if (!list.length) return "";
+      shown += list.length;
+      const open = !!q || !!openCat[sc[0]];
+      if (!open) anyClosed = true;
       let secTotal = 0;
-      const rows = arr.map(it => {
+      const rows = list.map(it => {
         secTotal += Number(it.amount) || 0;
         let cq = 0, oq = 0, ca = 0, oa = 0;
         (it.days || []).forEach(x => {
@@ -392,14 +500,12 @@
           else { cq += Number(x.qty) || 0; ca += Number(x.amount) || 0; }
         });
         const unit = esc(it.unit || "");
-        // कुछ हिस्सा ऑनलाइन आया हो तभी कैश / ऑनलाइन अलग-अलग लाइन में दिखाओ
         const split = (oq > 0 || oa > 0)
           ? '<div class="itm-split">' +
               '<div class="sp c"><span class="tg">कैश</span><span class="q">' + qtyStr(cq) + ' ' + unit + '</span><span class="a">' + money(ca) + '</span></div>' +
               '<div class="sp o"><span class="tg">ऑनलाइन</span><span class="q">' + qtyStr(oq) + ' ' + unit + '</span><span class="a">' + money(oa) + '</span></div>' +
             '</div>'
           : '';
-        // कब-कब आया: हर तारीख़ की मात्रा, रेट और रकम (कैश / ऑनलाइन के निशान के साथ)
         const dl = (it.days || []).slice().sort((x, y) => x.date < y.date ? -1 : (x.date > y.date ? 1 : 0));
         const whenRows = dl.map(x => {
           const f = fmtDay(x.date);
@@ -408,16 +514,25 @@
             '<small>' + qtyStr(x.qty) + ' ' + unit + ' × ' + money(x.rate) + '</small></span>' +
             '<b>' + money(x.amount) + '</b></div>';
         }).join("");
-        const whenHtml = dl.length
-          ? '<button class="wbtn" data-n="' + dl.length + '" aria-expanded="false">कब-कब आया (' + dl.length + ' बार) ▾</button><div class="wl">' + whenRows + '</div>'
-          : '';
-        return '<div class="itm"><div class="itm-top"><span class="nm">' + esc(it.name) + '</span><span class="am">' + money(it.amount) + '</span></div>' +
-          '<div class="itm-qty">कुल ' + qtyStr(it.qty) + ' ' + unit + '</div>' + split + whenHtml + '</div>';
+        const key = sc[0] + "|" + it.name;
+        const isOpen = openItem.has(key);
+        return '<div class="itm' + (isOpen ? ' open' : '') + '" data-key="' + esc(key) + '">' +
+          '<button type="button" class="itm-row" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' +
+            '<span class="nmq"><b class="nm">' + esc(it.name) + '</b><span class="qt">कुल ' + qtyStr(it.qty) + ' ' + unit + ' · ' + dl.length + ' बार</span></span>' +
+            '<span class="am">' + money(it.amount) + '</span><span class="chev">▾</span></button>' +
+          '<div class="itm-det">' + split + '<div class="when-t">कब-कब आया</div><div class="wlist">' + whenRows + '</div></div></div>';
       }).join("");
-      return '<div class="card"><div class="it-head"><span>' + sc[1] + '</span><b>' + money(secTotal) + '</b></div>' +
-        rows + '</div>';
+      return '<div class="card cat' + (open ? ' open' : '') + '" data-k="' + esc(sc[0]) + '">' +
+        '<button type="button" class="cat-head" aria-expanded="' + (open ? 'true' : 'false') + '"><span class="ct">' + esc(sc[1]) + '<small>' + list.length + ' सामान</small></span><b>' + money(secTotal) + '</b><span class="chev">▾</span></button>' +
+        '<div class="cat-body">' + rows + '</div></div>';
     }).join("");
-    box.innerHTML = any ? blocks : '<div class="empty">इन तारीख़ों में कोई सामान नहीं मिला।</div>';
+
+    $("itemInfo").textContent = q ? (shown ? shown + " सामान मिले" : "कुछ नहीं मिला") : (SEC.length + " कैटेगरी · " + totalItems + " सामान");
+    // "सब खोलो / बंद करो" सिर्फ़ तब जब खोज न हो और सारी कैटेगरी दिख रही हों
+    const tg = $("allToggle");
+    tg.style.display = (q || itemCat !== "all") ? "none" : "";
+    tg.textContent = anyClosed ? "सब खोलो ▾" : "सब बंद करो ▴";
+    box.innerHTML = shown ? blocks : '<div class="empty">' + (q ? 'इस नाम का कोई सामान नहीं मिला।' : 'इन तारीख़ों में कोई सामान नहीं मिला।') + '</div>';
   }
 
   function render() { renderDays(); renderItems(); }
@@ -510,12 +625,40 @@
     b.textContent = open ? "सामान छुपाओ ▴" : "सामान देखें (" + b.dataset.n + ") ▾";
   });
 
+  // कैटेगरी या सामान दबाने पर खुले / बंद हो (पूरी सूची दोबारा बनाए बिना)
   $("items").addEventListener("click", e => {
-    const b = e.target.closest(".wbtn"); if (!b) return;
-    const box = b.closest(".itm");
-    const open = box.classList.toggle("open");
-    b.setAttribute("aria-expanded", open ? "true" : "false");
-    b.textContent = open ? "तारीख़ें छुपाओ ▴" : "कब-कब आया (" + b.dataset.n + " बार) ▾";
+    const ih = e.target.closest(".itm-row");
+    if (ih) {
+      const box = ih.closest(".itm");
+      const open = box.classList.toggle("open");
+      ih.setAttribute("aria-expanded", open ? "true" : "false");
+      const k = box.getAttribute("data-key");
+      if (open) openItem.add(k); else openItem.delete(k);
+      return;
+    }
+    const ch = e.target.closest(".cat-head");
+    if (ch) {
+      const card = ch.closest(".cat");
+      const open = card.classList.toggle("open");
+      ch.setAttribute("aria-expanded", open ? "true" : "false");
+      openCat[card.getAttribute("data-k")] = open;
+    }
+  });
+  $("itemChips").addEventListener("click", e => {
+    const b = e.target.closest(".cat-chip"); if (!b) return;
+    itemCat = b.getAttribute("data-k");
+    if (itemCat !== "all") openCat[itemCat] = true;     // चुनी हुई कैटेगरी सीधे खुली दिखे
+    $("itemQ").value = ""; itemQuery = "";
+    renderItems();
+    window.scrollTo(0, 0);
+  });
+  $("itemQ").addEventListener("input", () => { itemQuery = $("itemQ").value; renderItems(); });
+  $("itemQClear").addEventListener("click", () => { $("itemQ").value = ""; itemQuery = ""; renderItems(); $("itemQ").focus(); });
+  $("allToggle").addEventListener("click", () => {
+    const SEC = getSections();
+    const anyClosed = SEC.some(sc => (data && data.items && (data.items[sc[0]] || []).length) && !openCat[sc[0]]);
+    SEC.forEach(sc => { openCat[sc[0]] = anyClosed; });
+    renderItems();
   });
 
   $("pm").addEventListener("click", e => {
