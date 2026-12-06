@@ -309,6 +309,26 @@
   .dr.total { border-top:2px solid var(--ink); border-bottom:none; margin-top:4px; padding-top:12px; }
   .dr.total .dr-date { font-size:16.5px; }
 
+
+  /* 🔑 कोड वाली स्क्रीन */
+  .lock-screen { position:fixed; top:0; right:0; bottom:0; left:0; z-index:1000; background:var(--paper);
+    display:flex; align-items:center; justify-content:center; padding:20px; overflow:auto; }
+  .lock-screen[hidden] { display:none; }
+  .lock-box { width:100%; max-width:360px; background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:24px 18px; text-align:center; box-shadow:0 2px 14px var(--shadow); }
+  .lock-ic { font-size:40px; line-height:1; }
+  .lock-box h2 { font-family:Georgia,"Noto Serif Devanagari",serif; margin:8px 0 2px; font-size:24px; }
+  .lock-sub { color:var(--ink-soft); margin:0 0 14px; font-size:14px; }
+  .lock-box input[type="text"] { width:100%; min-height:56px; font-size:22px; font-weight:800; text-align:center; letter-spacing:3px;
+    text-transform:uppercase; border:2px solid var(--line); border-radius:12px; background:var(--paper); color:var(--ink); padding:8px; }
+  .lock-msg { min-height:20px; margin:10px 0 2px; font-size:13.5px; font-weight:700; color:var(--clay); line-height:1.45; }
+  .lock-help { font-size:12px; color:var(--ink-soft); margin:14px 0 0; line-height:1.5; }
+  .lic-info { font-size:11.5px; color:var(--ink-soft); margin-top:2px; line-height:1.4; }
+  .lic-info.warn { color:var(--clay); font-weight:700; }
+  .lic-info[hidden] { display:none; }
+  .lic-out { min-height:0 !important; height:22px; padding:0 8px; margin-left:4px; font-size:11px; font-weight:700; border:1px solid var(--line);
+    border-radius:11px; background:var(--card); color:var(--ink-soft); cursor:pointer; }
+
   .modal { position:fixed; top:0; right:0; bottom:0; left:0; z-index:100; background:rgba(0,0,0,.45);
     display:flex; align-items:flex-end; justify-content:center; }
   .modal[hidden] { display:none; }
@@ -357,7 +377,10 @@
 <div class="wrap">
   <header>
     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-      <h1>Crave Kitchen</h1>
+      <div style="min-width:0;">
+        <h1>Crave Kitchen</h1>
+        <div class="lic-info" id="licInfo" hidden></div>
+      </div>
       <button id="installBtn" class="secondary" style="display:none;padding:7px 10px;">📲 Install</button>
     </div>
   </header>
@@ -461,6 +484,18 @@
   </div>
 </div>
 
+<div class="lock-screen" id="lockScreen" hidden>
+  <div class="lock-box">
+    <div class="lock-ic">🔑</div>
+    <h2>Crave Kitchen</h2>
+    <p class="lock-sub">ऐप खोलने के लिए अपना कोड डालो</p>
+    <input type="text" id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
+    <p class="lock-msg" id="lockMsg"></p>
+    <button type="button" class="primary" id="lockBtn">ऐप खोलो</button>
+    <p class="lock-help" id="lockHelp"></p>
+  </div>
+</div>
+
 <div class="save-bar" id="saveBar">
   <div class="sb-info">
     <b id="sbTotal">₹0</b>
@@ -497,6 +532,86 @@
   // यहाँ अपने Apps Script डिप्लॉयमेंट का Web app URL डालो
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxfbXIxB67r8No6xIIVlJ8jU6wTFl0wXYgE8k7ocv39iair5yNpIsN1URATatIuGrE1Q/exec";
 
+  // ===================================================================
+  // 🔑 कोड: ऐप तभी खुलेगा जब सही कोड डाला हो (कोड की जाँच Code.gs में होती है)
+  // ===================================================================
+  const KEY_CODE = "ck_access_code_v1", KEY_INFO = "ck_access_info_v1";
+  const CONTACT_LINE = "कोड नहीं है? जिनसे ऐप लिया है उनसे कोड माँगो।";   // चाहो तो यहाँ अपना फ़ोन नंबर भी लिख दो
+  let sessionCode = "";   // ब्राउज़र कोड याद न रख पाए (private mode) तब इसी बार के लिए
+  function getCode() { try { const v = localStorage.getItem(KEY_CODE); if (v) return v; } catch (e) {} return sessionCode; }
+  function saveCode(c) { sessionCode = c; try { localStorage.setItem(KEY_CODE, c); } catch (e) {} }
+  function saveInfo(i) { try { localStorage.setItem(KEY_INFO, JSON.stringify(i)); } catch (e) {} }
+  function getInfo() { try { return JSON.parse(localStorage.getItem(KEY_INFO) || "null"); } catch (e) { return null; } }
+  function clearCode() { sessionCode = ""; try { localStorage.removeItem(KEY_CODE); localStorage.removeItem(KEY_INFO); } catch (e) {} }
+
+  function showLock(msg) {
+    document.getElementById("lockScreen").hidden = false;
+    document.getElementById("lockMsg").textContent = msg || "";
+    document.getElementById("lockHelp").textContent = CONTACT_LINE;
+    document.getElementById("lockBtn").disabled = false;
+    setTimeout(() => { try { document.getElementById("lockCode").focus(); } catch (e) {} }, 60);
+  }
+  function handleCodeError(d) {       // सर्वर ने कहा कोड सही नहीं / बंद / खत्म — ताला लगाओ
+    clearCode();
+    showLock((d && d.message) || "कोड सही नहीं है।");
+    const li = document.getElementById("licInfo"); if (li) li.hidden = true;
+  }
+  async function tryUnlock() {
+    const inp = document.getElementById("lockCode"), msg = document.getElementById("lockMsg"), btn = document.getElementById("lockBtn");
+    const code = inp.value.toUpperCase().replace(/\s+/g, "");
+    if (!code) { msg.textContent = "पहले कोड डालो।"; return; }
+    btn.disabled = true; msg.style.color = "var(--ink-soft)";
+    msg.textContent = "जाँच रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)";
+    try {
+      const r = await apiCall({ action: "checkCode", code: code });
+      if (r && r.ok) {
+        saveCode(code); saveInfo({ name: r.name, expires: r.expires || "" });
+        inp.value = ""; msg.textContent = "";
+        document.getElementById("lockScreen").hidden = true;
+        startApp(); showLicInfo();
+        return;
+      }
+      msg.style.color = "";
+      msg.textContent = (r && r.message) || "कोड नहीं चला। दोबारा कोशिश करो।";
+    } catch (e) {
+      msg.style.color = "";
+      msg.textContent = "इंटरनेट की दिक्कत है, थोड़ी देर बाद दोबारा कोशिश करो।";
+    }
+    btn.disabled = false;
+  }
+  document.getElementById("lockBtn").addEventListener("click", tryUnlock);
+  document.getElementById("lockCode").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); tryUnlock(); } });
+
+  function showLicInfo() {
+    const el = document.getElementById("licInfo");
+    if (!el) return;
+    const info = getInfo();
+    if (!info || !info.name) { el.hidden = true; return; }
+    let txt = "👤 " + info.name, warn = false;
+    if (info.expires) {
+      const p = String(info.expires).split("-");
+      const days = Math.ceil((new Date(info.expires + "T23:59:59") - new Date()) / 86400000);
+      txt += " · वैध: " + p[2] + "-" + p[1] + "-" + p[0];
+      if (days <= 7) { warn = true; txt += days > 0 ? " (" + days + " दिन बाकी — रिन्यू करवाओ)" : " (आज आख़िरी दिन — रिन्यू करवाओ)"; }
+    }
+    el.innerHTML = esc(txt) + ' <button type="button" class="lic-out" id="logoutBtn">कोड बदलो</button>';
+    el.classList.toggle("warn", warn);
+    el.hidden = false;
+  }
+  function refreshLicense() {          // पीछे से चुपचाप नई वैधता तारीख़ ले आओ (रिन्यू होने पर अपने-आप बदल जाए)
+    apiCall({ action: "checkCode" }).then(r => { if (r && r.ok) { saveInfo({ name: r.name, expires: r.expires || "" }); showLicInfo(); } }).catch(() => {});
+  }
+  document.addEventListener("click", ev => {
+    if (!ev.target.closest || !ev.target.closest("#logoutBtn")) return;
+    if (!confirm("इस फ़ोन से कोड हटा दें? दोबारा खोलने के लिए कोड डालना पड़ेगा।")) return;
+    clearCode();
+    location.reload();
+  });
+  function bootGate() {                // कोड पहले से याद हो तो सीधे खोलो, वरना ताला
+    if (getCode()) { startApp(); showLicInfo(); refreshLicense(); } else showLock("");
+  }
+  function apiCall(p) { return jsonp(p); }
+
   let rangeAutoLoaded = false;
   document.querySelectorAll(".tab-btn").forEach(btn => {
     btn.addEventListener("click", () => {
@@ -522,10 +637,10 @@
   function jsonp(params) {
     return new Promise((resolve, reject) => {
       const cbName = "jsonp_cb_" + (jsonpCounter++);
-      const timeout = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, 15000);
+      const timeout = setTimeout(() => { cleanup(); reject(new Error("timeout")); }, params.action === "checkCode" ? 60000 : 15000);
       function cleanup(){ clearTimeout(timeout); delete window[cbName]; if (script.parentNode) script.parentNode.removeChild(script); }
-      window[cbName] = (data) => { cleanup(); resolve(data); };
-      const qp = Object.assign({}, params, { callback: cbName, _t: Date.now() });
+      window[cbName] = (data) => { cleanup(); if (data && data.code_error) handleCodeError(data); resolve(data); };
+      const qp = Object.assign({ code: getCode() }, params, { callback: cbName, _t: Date.now() });
       Object.keys(qp).forEach(k => { if (typeof qp[k] === "object") qp[k] = JSON.stringify(qp[k]); });
       const qs = new URLSearchParams(qp).toString();
       const script = document.createElement("script");
@@ -1243,10 +1358,13 @@
     }));
   }
 
-  loadCash();
-  loadTodaySales();
-  renderAllSections();
-  renderStock();
+  function startApp() {
+    loadCash();
+    loadTodaySales();
+    renderAllSections();
+    renderStock();
+  }
+  bootGate();
 
   // ===================================================================
   // मोमोज़ स्टॉक — आज कितने बने, कितने बचे, ₹/प्लेट, पीस/प्लेट → कमाई
