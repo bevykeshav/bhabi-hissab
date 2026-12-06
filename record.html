@@ -178,6 +178,27 @@
   .pm-entry .amt.out { color:var(--exp); }
   .pm-sub { margin:14px 2px 4px; font-weight:800; font-size:14.5px; }
 
+
+  /* 🔑 कोड वाली स्क्रीन */
+  .lock-screen { position:fixed; top:0; right:0; bottom:0; left:0; z-index:1000; background:var(--bg);
+    display:flex; align-items:center; justify-content:center; padding:20px; overflow:auto; }
+  .lock-screen[hidden] { display:none; }
+  .lock-box { width:100%; max-width:360px; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:24px 18px; text-align:center; }
+  .lock-ic { font-size:40px; line-height:1; }
+  .lock-box h2 { margin:8px 0 2px; font-size:22px; }
+  .lock-sub { color:var(--soft); margin:0 0 14px; font-size:14px; }
+  .lock-box input[type="text"] { width:100%; min-height:56px; font-family:inherit; font-size:22px; font-weight:800; text-align:center; letter-spacing:3px;
+    text-transform:uppercase; border:2px solid var(--line); border-radius:12px; background:var(--bg); color:var(--ink); padding:8px; }
+  .lock-msg { min-height:20px; margin:10px 0 2px; font-size:13.5px; font-weight:700; color:var(--exp); line-height:1.45; }
+  .lock-box .primary { width:100%; min-height:50px; margin-top:10px; border:none; border-radius:12px; background:var(--ink); color:var(--bg); font-size:16px; font-weight:800; }
+  .lock-box .primary:disabled { opacity:.6; }
+  .lock-help { font-size:12px; color:var(--soft); margin:14px 0 0; line-height:1.5; }
+  .lic-info { font-size:11.5px; color:var(--soft); margin-top:3px; line-height:1.4; }
+  .lic-info.warn { color:var(--exp); font-weight:700; }
+  .lic-info[hidden] { display:none; }
+  .lic-out { min-height:0; height:24px; padding:0 9px; margin-left:4px; font-size:11px; font-weight:700; border:1px solid var(--line);
+    border-radius:12px; background:var(--card); color:var(--soft); }
+
   .foot { margin:14px 2px 0; font-size:12px; color:var(--soft); line-height:1.5; }
 
   /* नीचे की टैब पट्टी */
@@ -197,6 +218,7 @@
     <div>
       <h1>Crave Kitchen — रिकॉर्ड</h1>
       <span class="lock">🔒 सिर्फ़ देखने के लिए</span>
+      <div class="lic-info" id="licInfo" hidden></div>
     </div>
     <button class="icon" id="refresh" aria-label="ताज़ा करो">↻</button>
   </div>
@@ -242,6 +264,18 @@
   </section>
 </main>
 
+<div class="lock-screen" id="lockScreen" hidden>
+  <div class="lock-box">
+    <div class="lock-ic">🔑</div>
+    <h2>Crave Kitchen</h2>
+    <p class="lock-sub">ऐप खोलने के लिए अपना कोड डालो</p>
+    <input type="text" id="lockCode" placeholder="XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="24">
+    <p class="lock-msg" id="lockMsg"></p>
+    <button type="button" class="primary" id="lockBtn">ऐप खोलो</button>
+    <p class="lock-help" id="lockHelp"></p>
+  </div>
+</div>
+
 <nav class="bottom" id="bottom">
   <button class="on" data-t="vDays"><span class="ic">📅</span>तारीख़वार</button>
   <button data-t="vItems"><span class="ic">📦</span>सामान</button>
@@ -251,6 +285,86 @@
 <script>
   // वही Apps Script URL जो Crave Kitchen ऐप में है। ये ऐप इससे सिर्फ़ पढ़ता है, कुछ लिखता या बदलता नहीं।
   const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwxfbXIxB67r8No6xIIVlJ8jU6wTFl0wXYgE8k7ocv39iair5yNpIsN1URATatIuGrE1Q/exec";
+
+  // ===================================================================
+  // 🔑 कोड: ऐप तभी खुलेगा जब सही कोड डाला हो (कोड की जाँच Code.gs में होती है)
+  // ===================================================================
+  const KEY_CODE = "ck_access_code_v1", KEY_INFO = "ck_access_info_v1";
+  const CONTACT_LINE = "कोड नहीं है? जिनसे ऐप लिया है उनसे कोड माँगो।";   // चाहो तो यहाँ अपना फ़ोन नंबर भी लिख दो
+  let sessionCode = "";   // ब्राउज़र कोड याद न रख पाए (private mode) तब इसी बार के लिए
+  function getCode() { try { const v = localStorage.getItem(KEY_CODE); if (v) return v; } catch (e) {} return sessionCode; }
+  function saveCode(c) { sessionCode = c; try { localStorage.setItem(KEY_CODE, c); } catch (e) {} }
+  function saveInfo(i) { try { localStorage.setItem(KEY_INFO, JSON.stringify(i)); } catch (e) {} }
+  function getInfo() { try { return JSON.parse(localStorage.getItem(KEY_INFO) || "null"); } catch (e) { return null; } }
+  function clearCode() { sessionCode = ""; try { localStorage.removeItem(KEY_CODE); localStorage.removeItem(KEY_INFO); } catch (e) {} }
+
+  function showLock(msg) {
+    document.getElementById("lockScreen").hidden = false;
+    document.getElementById("lockMsg").textContent = msg || "";
+    document.getElementById("lockHelp").textContent = CONTACT_LINE;
+    document.getElementById("lockBtn").disabled = false;
+    setTimeout(() => { try { document.getElementById("lockCode").focus(); } catch (e) {} }, 60);
+  }
+  function handleCodeError(d) {       // सर्वर ने कहा कोड सही नहीं / बंद / खत्म — ताला लगाओ
+    clearCode();
+    showLock((d && d.message) || "कोड सही नहीं है।");
+    const li = document.getElementById("licInfo"); if (li) li.hidden = true;
+  }
+  async function tryUnlock() {
+    const inp = document.getElementById("lockCode"), msg = document.getElementById("lockMsg"), btn = document.getElementById("lockBtn");
+    const code = inp.value.toUpperCase().replace(/\s+/g, "");
+    if (!code) { msg.textContent = "पहले कोड डालो।"; return; }
+    btn.disabled = true; msg.style.color = "var(--ink-soft)";
+    msg.textContent = "जाँच रहे हैं… (पहली बार में कुछ सेकंड लग सकते हैं)";
+    try {
+      const r = await apiCall({ action: "checkCode", code: code });
+      if (r && r.ok) {
+        saveCode(code); saveInfo({ name: r.name, expires: r.expires || "" });
+        inp.value = ""; msg.textContent = "";
+        document.getElementById("lockScreen").hidden = true;
+        startApp(); showLicInfo();
+        return;
+      }
+      msg.style.color = "";
+      msg.textContent = (r && r.message) || "कोड नहीं चला। दोबारा कोशिश करो।";
+    } catch (e) {
+      msg.style.color = "";
+      msg.textContent = "इंटरनेट की दिक्कत है, थोड़ी देर बाद दोबारा कोशिश करो।";
+    }
+    btn.disabled = false;
+  }
+  document.getElementById("lockBtn").addEventListener("click", tryUnlock);
+  document.getElementById("lockCode").addEventListener("keydown", ev => { if (ev.key === "Enter") { ev.preventDefault(); tryUnlock(); } });
+
+  function showLicInfo() {
+    const el = document.getElementById("licInfo");
+    if (!el) return;
+    const info = getInfo();
+    if (!info || !info.name) { el.hidden = true; return; }
+    let txt = "👤 " + info.name, warn = false;
+    if (info.expires) {
+      const p = String(info.expires).split("-");
+      const days = Math.ceil((new Date(info.expires + "T23:59:59") - new Date()) / 86400000);
+      txt += " · वैध: " + p[2] + "-" + p[1] + "-" + p[0];
+      if (days <= 7) { warn = true; txt += days > 0 ? " (" + days + " दिन बाकी — रिन्यू करवाओ)" : " (आज आख़िरी दिन — रिन्यू करवाओ)"; }
+    }
+    el.innerHTML = esc(txt) + ' <button type="button" class="lic-out" id="logoutBtn">कोड बदलो</button>';
+    el.classList.toggle("warn", warn);
+    el.hidden = false;
+  }
+  function refreshLicense() {          // पीछे से चुपचाप नई वैधता तारीख़ ले आओ (रिन्यू होने पर अपने-आप बदल जाए)
+    apiCall({ action: "checkCode" }).then(r => { if (r && r.ok) { saveInfo({ name: r.name, expires: r.expires || "" }); showLicInfo(); } }).catch(() => {});
+  }
+  document.addEventListener("click", ev => {
+    if (!ev.target.closest || !ev.target.closest("#logoutBtn")) return;
+    if (!confirm("इस फ़ोन से कोड हटा दें? दोबारा खोलने के लिए कोड डालना पड़ेगा।")) return;
+    clearCode();
+    location.reload();
+  });
+  function bootGate() {                // कोड पहले से याद हो तो सीधे खोलो, वरना ताला
+    if (getCode()) { startApp(); showLicInfo(); refreshLicense(); } else showLock("");
+  }
+  function apiCall(p) { return readAct(p); }
 
   const WD = ["रवि","सोम","मंगल","बुध","गुरु","शुक्र","शनि"];
   const MONTHS_HI = ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"];
@@ -284,12 +398,12 @@
   function readAct(params) {
     return new Promise((resolve, reject) => {
       const cb = "rcb_" + Date.now() + "_" + (cbN++);
-      const timer = setTimeout(() => { clean(); reject(new Error("जवाब नहीं आया, दोबारा कोशिश करो")); }, 20000);
+      const timer = setTimeout(() => { clean(); reject(new Error("जवाब नहीं आया, दोबारा कोशिश करो")); }, params.action === "checkCode" ? 60000 : 20000);
       const sc = document.createElement("script");
       function clean() { clearTimeout(timer); delete window[cb]; if (sc.parentNode) sc.parentNode.removeChild(sc); }
-      window[cb] = x => { clean(); resolve(x); };
+      window[cb] = x => { clean(); if (x && x.code_error) handleCodeError(x); resolve(x); };
       sc.onerror = () => { clean(); reject(new Error("इंटरनेट या सर्वर की दिक्कत")); };
-      sc.src = SCRIPT_URL + "?" + new URLSearchParams(Object.assign({}, params, { callback: cb, _t: Date.now() }));
+      sc.src = SCRIPT_URL + "?" + new URLSearchParams(Object.assign({ code: getCode() }, params, { callback: cb, _t: Date.now() }));
       document.body.appendChild(sc);
     });
   }
@@ -682,9 +796,8 @@
     r.classList.remove("spin");
   });
 
-  setRange("month");
-  load();
-  loadPm();
+  function startApp() { setRange("month"); load(); loadPm(); }
+  bootGate();
 </script>
 </body>
 </html>
